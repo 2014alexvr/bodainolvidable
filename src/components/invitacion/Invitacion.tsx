@@ -1,13 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import type { DatosInvitacion } from "./datos";
-import { Sello } from "./Sello";
+import { AperturaCuadros } from "./AperturaCuadros";
 import { CuentaRegresiva } from "./CuentaRegresiva";
 import { Rasca } from "./Rasca";
 import { Confirmar } from "./Confirmar";
 
-type Etapa = "sellado" | "rompiendo" | "a" | "b" | "nombres";
+type Etapa = "cerrada" | "abierta";
 
 function Divisor() {
   return (
@@ -30,98 +30,66 @@ function Seccion({ titulo, children }: { titulo: string; children: React.ReactNo
 }
 
 export function Invitacion({ d }: { d: DatosInvitacion }) {
-  const [etapa, setEtapa] = useState<Etapa>("sellado");
-  const vA = useRef<HTMLVideoElement>(null);
-  const vB = useRef<HTMLVideoElement>(null);
+  const [etapa, setEtapa] = useState<Etapa>("cerrada");
 
-  // Sin desplazamiento hasta que aparecen los nombres.
+  // Sin desplazamiento hasta que se abre la invitación.
   useEffect(() => {
-    document.documentElement.style.overflow = etapa === "nombres" ? "" : "hidden";
+    document.documentElement.style.overflow = etapa === "abierta" ? "" : "hidden";
     return () => {
       document.documentElement.style.overflow = "";
     };
   }, [etapa]);
 
-  function tocarSello() {
-    if (etapa !== "sellado") return;
-    setEtapa("rompiendo");
-    // Los videos van sin sonido: el celular permite reproducirlos solos.
-    setTimeout(() => {
-      setEtapa("a");
-      vA.current?.play().catch(() => setEtapa("nombres"));
-    }, 700);
-  }
-
-  function finA() {
-    setEtapa("b");
-    vB.current?.play().catch(() => setEtapa("nombres"));
-  }
-
   const fecha = new Date(d.fechaISO);
 
   return (
     <div className="mx-auto max-w-[480px] bg-marfil shadow-[0_0_60px_rgba(0,0,0,.25)]">
-      {/* ---------- Apertura ---------- */}
+      {/* ---------- Apertura (secuencia de cuadros + luz dorada) ---------- */}
       <div className="escenario">
         <div className="escena" style={{ containerType: "inline-size" }}>
-          <video
-            ref={vB}
-            src={d.medios.aperturaB}
-            muted
-            playsInline
-            preload="auto"
-            onEnded={() => setEtapa("nombres")}
-            className={`transition-opacity duration-500 ${etapa === "b" || etapa === "nombres" ? "opacity-100" : "opacity-0"}`}
-          />
-          <video
-            ref={vA}
-            src={d.medios.aperturaA}
-            poster={d.medios.sobre}
-            muted
-            playsInline
-            preload="auto"
-            onEnded={finA}
-            className={`transition-opacity duration-500 ${etapa === "b" || etapa === "nombres" ? "opacity-0" : "opacity-100"}`}
-          />
-
-          {(etapa === "sellado" || etapa === "rompiendo") && (
-            <Sello iniciales={d.iniciales} roto={etapa === "rompiendo"} onTocar={tocarSello} />
-          )}
-
-          {etapa === "nombres" && (
-            // velo marfil dentro del marco dorado de la tarjeta (zona del video: x 24–75 %, y 31–73 %)
-            <div
-              className="fundido absolute top-[33%] left-[25.5%] h-[39%] w-[48%] bg-[radial-gradient(ellipse_closest-side,rgba(250,245,236,.95)_62%,rgba(250,245,236,0))]"
-              aria-hidden="true"
-            />
-          )}
-          {etapa === "nombres" && (
-            <div className="absolute top-[55%] left-[49.4%] w-[37%] -translate-x-1/2 -translate-y-1/2 text-center">
-              <p className="fundido text-[2.9cqw] leading-snug text-cafe">{d.frase}</p>
-              <p className="fundido mt-[4cqw] font-serif text-[11cqw] leading-none text-burdeos italic [animation-delay:.4s]">
+          <AperturaCuadros
+            carpeta={d.medios.apertura}
+            cuadros={d.medios.cuadros}
+            fps={24}
+            zona={{ cx: 0.47, cy: 0.5, r: 0.17 }}
+            luz={{
+              cx: 0.48,
+              cy: 0.52,
+              curva: [
+                [0, 0.08],
+                [0.2, 0.22],
+                [0.45, 0.45],
+                [0.7, 0.3],
+                [0.9, 0.05],
+                [1, 0],
+              ],
+            }}
+            pista="Toquen el sello para abrir"
+            onFin={() => setEtapa("abierta")}
+          >
+            <div className="absolute top-[52%] left-1/2 w-[64%] -translate-x-1/2 -translate-y-1/2 text-center">
+              <p className="revelar text-[3.4cqw] tracking-[0.06em] text-cafe">{d.frase}</p>
+              <p className="revelar mt-[6cqw] font-serif text-[15cqw] leading-none text-burdeos italic [animation-delay:.5s]">
                 {d.nombre1}
               </p>
-              <p className="fundido my-[1cqw] font-serif text-[6cqw] text-dorado italic [animation-delay:.8s]">&amp;</p>
-              <p className="fundido font-serif text-[11cqw] leading-none text-burdeos italic [animation-delay:1.2s]">
+              <p className="revelar my-[2cqw] font-serif text-[8cqw] text-dorado italic [animation-delay:.9s]">&amp;</p>
+              <p className="revelar font-serif text-[15cqw] leading-none text-burdeos italic [animation-delay:1.3s]">
                 {d.nombre2}
               </p>
-              <p className="fundido mt-[5cqw] text-[2.6cqw] tracking-[0.1em] text-cafe uppercase [animation-delay:1.8s]">
+              <div className="revelar mx-auto mt-[7cqw] flex items-center justify-center gap-[3cqw] text-dorado [animation-delay:1.8s]" aria-hidden="true">
+                <span className="h-px w-[12cqw] bg-dorado/70" />
+                <span className="text-[2.6cqw]">◆</span>
+                <span className="h-px w-[12cqw] bg-dorado/70" />
+              </div>
+              <p className="revelar mt-[4cqw] text-[3cqw] tracking-[0.16em] whitespace-nowrap text-cafe uppercase [animation-delay:2.1s]">
                 {d.fechaTexto}
               </p>
             </div>
-          )}
+            <p className="pista absolute bottom-[2.5%] left-0 w-full text-center text-[2.8cqw] tracking-[0.3em] text-cafe uppercase [animation-delay:3s]">
+              Deslicen hacia arriba
+            </p>
+          </AperturaCuadros>
         </div>
-
-        {etapa === "sellado" && (
-          <p className="pista absolute bottom-[9svh] left-0 w-full text-center text-sm tracking-[0.3em] text-perla uppercase drop-shadow">
-            Toquen el sello
-          </p>
-        )}
-        {etapa === "nombres" && (
-          <p className="pista absolute bottom-[4svh] left-0 w-full text-center text-xs tracking-[0.3em] text-cafe uppercase [animation-delay:2.6s]">
-            Deslicen hacia arriba ↑
-          </p>
-        )}
       </div>
 
       {/* ---------- Contenido ---------- */}

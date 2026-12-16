@@ -25,7 +25,7 @@ export type DatosInvitacion = {
   regalos: string;
   fotoRasca: string;
   fotoHistoria: string;
-  medios: { sobre: string; aperturaA: string; aperturaB: string };
+  medios: { apertura: string; cuadros: number };
 };
 
 export const invitacionPrueba: DatosInvitacion = {
@@ -66,8 +66,7 @@ export const invitacionPrueba: DatosInvitacion = {
   fotoRasca: "/coleccion-prueba/rasca.jpg",
   fotoHistoria: "/coleccion-prueba/historia.jpg",
   medios: {
-    sobre: "/coleccion-prueba/sobre.jpg",
-    aperturaA: "/coleccion-prueba/apertura-a.mp4",
-    aperturaB: "/coleccion-prueba/apertura-b.mp4",
+    apertura: "/coleccion-prueba/apertura",
+    cuadros: 169,
   },
 };

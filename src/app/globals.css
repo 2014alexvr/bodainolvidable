@@ -98,3 +98,9 @@ body {
   50% { translate: 0 6px; }
 }
 .fundido { animation: aparecer 1.6s ease-out both; }
+/* Revelado de textos sobre la tarjeta: desenfoque a nitidez, como tinta que aparece */
+.revelar { animation: revelar 1.5s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+@keyframes revelar {
+  from { opacity: 0; filter: blur(8px); transform: translateY(6px); }
+  to { opacity: 1; filter: blur(0); transform: none; }
+}
