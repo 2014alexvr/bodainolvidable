@@ -6,11 +6,11 @@ import { connection } from "next/server";
 export async function GET() {
   await connection(); // se ejecuta en cada visita, no al compilar
   const nombres = Object.keys(process.env).filter((k) =>
-    /DB|MYSQL|DATABASE/i.test(k),
+    /DB|MYSQL|DATABASE|BASE_DE_DATOS/i.test(k),
   );
 
   const e = process.env;
-  const url = e.DATABASE_URL;
+  const url = e.DATABASE_URL ?? e.URL_DE_LA_BASE_DE_DATOS;
   const host = e.DB_HOST ?? e.MYSQL_HOST ?? e.DATABASE_HOST;
   const user = e.DB_USER ?? e.DB_USERNAME ?? e.MYSQL_USER ?? e.DATABASE_USER;
   const password =
