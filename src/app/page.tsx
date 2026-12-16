@@ -1,29 +1,7 @@
+// Corona aprobada (manual de marca, 16-12-2026): public/marca/isotipo-corona.svg
 function Corona({ className = "" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 120 80" className={className} aria-hidden="true">
-      <defs>
-        <linearGradient id="oro" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#8a6a24" />
-          <stop offset="0.45" stopColor="#f3e1a6" />
-          <stop offset="1" stopColor="#a8822f" />
-        </linearGradient>
-      </defs>
-      <g fill="url(#oro)">
-        <path d="M14 62 L8 22 L32 42 L44 14 L60 38 L76 14 L88 42 L112 22 L106 62 Z" />
-        <rect x="12" y="64" width="96" height="9" rx="2" />
-        <circle cx="8" cy="20" r="4.5" />
-        <circle cx="44" cy="12" r="4.5" />
-        <circle cx="60" cy="8" r="5" />
-        <circle cx="76" cy="12" r="4.5" />
-        <circle cx="112" cy="20" r="4.5" />
-      </g>
-      <g fill="#7a1426">
-        <circle cx="60" cy="52" r="4" />
-        <circle cx="36" cy="54" r="3" />
-        <circle cx="84" cy="54" r="3" />
-      </g>
-    </svg>
-  );
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img src="/marca/isotipo-corona.svg" alt="" className={className} />;
 }
 
 const paleta = [

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200" role="img" aria-label="Monograma BI de Boda Inolvidable">
+  <defs>
+    <linearGradient id="oro" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e2c579"/>
+      <stop offset=".55" stop-color="#b8913f"/>
+      <stop offset="1" stop-color="#8c6a24"/>
+    </linearGradient>
+  </defs>
+  <circle cx="100" cy="100" r="96" fill="#f6efe4"/>
+  <circle cx="100" cy="100" r="90" fill="none" stroke="#b8913f" stroke-width="2"/>
+  <circle cx="100" cy="100" r="84" fill="none" stroke="#b8913f" stroke-width=".8"/>
+  <!-- corona pequeña -->
+  <g transform="translate(70 26) scale(.5)">
+    <rect x="58.4" y="6" width="3.2" height="16" rx="1" fill="url(#oro)"/>
+    <rect x="53.5" y="10.5" width="13" height="3.2" rx="1" fill="url(#oro)"/>
+    <circle cx="60" cy="27" r="5.5" fill="url(#oro)"/>
+    <path d="M18 70 L11 34 C24 46 32 51 40 51 L48 22 C52 38 55.5 44 60 44 C64.5 44 68 38 72 22 L80 51 C88 51 96 46 109 34 L102 70 Z" fill="url(#oro)"/>
+    <circle cx="11" cy="34" r="5" fill="#fbf8f2" stroke="#b8913f" stroke-width="1.4"/>
+    <circle cx="48" cy="22" r="5" fill="#fbf8f2" stroke="#b8913f" stroke-width="1.4"/>
+    <circle cx="72" cy="22" r="5" fill="#fbf8f2" stroke="#b8913f" stroke-width="1.4"/>
+    <circle cx="109" cy="34" r="5" fill="#fbf8f2" stroke="#b8913f" stroke-width="1.4"/>
+    <rect x="15" y="70" width="90" height="13" rx="3" fill="url(#oro)"/>
+    <circle cx="60" cy="76.5" r="3.4" fill="#7a1426"/>
+  </g>
+  <!-- letras entrelazadas -->
+  <text x="92" y="146" text-anchor="middle" font-family="'Cormorant Garamond', Georgia, serif" font-style="italic" font-weight="500" font-size="92" fill="#7a1426">B</text>
+  <text x="122" y="150" text-anchor="middle" font-family="'Cormorant Garamond', Georgia, serif" font-style="italic" font-weight="500" font-size="80" fill="#b8913f" opacity=".95">I</text>
+</svg>
