@@ -16,7 +16,7 @@ const sans = Jost({
 });
 
 export const metadata: Metadata = {
-  title: "Boda Inolvidable · Invitaciones digitales cinematográficas",
+  title: "Boda Inolvidable · Invitaciones digitales cinematográficas · Muy pronto",
   description:
     "Invitaciones de boda digitales con apertura cinematográfica, sello de lacre, lazo de seda y foto raspable. Muy pronto.",
   metadataBase: new URL("https://bodainolvidable.com"),
