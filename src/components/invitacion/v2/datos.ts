@@ -231,3 +231,10 @@ export const prueba3: Datos2 = {
     negocioWhatsapp: "56900000099",
   },
 };
+
+// Prueba 4: igual a la 3, con el filtro de cámara corregido.
+export const prueba4: Datos2 = {
+  ...prueba3,
+  slug: "prueba-4",
+  etiqueta: "Prueba 4 · Invitación completa",
+};

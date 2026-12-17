@@ -78,6 +78,7 @@ export function SeccionFiltro({ d, hashtag }: { d: Datos2; hashtag: string }) {
   const flujo = useRef<MediaStream | null>(null);
   const [estado, setEstado] = useState<"inicio" | "camara" | "foto" | "error">("inicio");
   const [foto, setFoto] = useState("");
+  const [frontal, setFrontal] = useState(true);
   const fuente = caligrafia.style.fontFamily;
 
   const apagar = () => {
@@ -97,17 +98,40 @@ export function SeccionFiltro({ d, hashtag }: { d: Datos2; hashtag: string }) {
     dibujarMarco(c.getContext("2d")!, c.width, c.height, d, fuente, hashtag);
   }, [estado, d, fuente, hashtag]);
 
-  const encender = async () => {
+  // Conecta la cámara al video. El video está siempre en la página (oculto si no se usa),
+  // así la imagen se conecta de inmediato, también en iPhone y Android.
+  const conectar = () => {
+    const v = video.current;
+    const s = flujo.current;
+    if (!v || !s) return;
+    v.muted = true;
+    v.setAttribute("muted", "");
+    v.setAttribute("playsinline", "");
+    if (v.srcObject !== s) v.srcObject = s;
+    v.play().catch(() => {});
+  };
+
+  useEffect(() => {
+    if (estado === "camara") conectar();
+  }, [estado]);
+
+  const encender = async (usarFrontal = frontal) => {
+    apagar();
     try {
-      const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: { ideal: 1280 } }, audio: false });
+      let s: MediaStream;
+      try {
+        s = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: usarFrontal ? "user" : "environment" }, width: { ideal: 1280 }, height: { ideal: 960 } },
+          audio: false,
+        });
+      } catch {
+        // algunos teléfonos rechazan las preferencias: se pide cualquier cámara
+        s = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+      }
       flujo.current = s;
+      setFrontal(usarFrontal);
+      conectar();
       setEstado("camara");
-      requestAnimationFrame(() => {
-        if (video.current) {
-          video.current.srcObject = s;
-          video.current.play().catch(() => {});
-        }
-      });
     } catch {
       setEstado("error");
     }
@@ -127,8 +151,10 @@ export function SeccionFiltro({ d, hashtag }: { d: Datos2; hashtag: string }) {
     const vw = v.videoWidth * esc;
     const vh = v.videoHeight * esc;
     ctx.save();
-    ctx.translate(W, 0);
-    ctx.scale(-1, 1);
+    if (frontal) {
+      ctx.translate(W, 0);
+      ctx.scale(-1, 1);
+    }
     ctx.filter = "saturate(1.08) contrast(1.04) sepia(.12) brightness(1.03)";
     ctx.drawImage(v, (W - vw) / 2, (H - vh) / 2, vw, vh);
     ctx.restore();
@@ -161,12 +187,16 @@ export function SeccionFiltro({ d, hashtag }: { d: Datos2; hashtag: string }) {
       <Aparece retraso={150}>
         <div className="mx-auto mt-10 max-w-[340px]">
           <div className="relative aspect-[3/4] overflow-hidden rounded-[18px] bg-[linear-gradient(160deg,#3a0d16,#7a1426)] shadow-[0_16px_40px_rgba(90,59,40,.3)] ring-1 ring-dorado/40">
-            {estado === "camara" && (
-              <>
-                <video ref={video} muted playsInline className="absolute inset-0 h-full w-full -scale-x-100 object-cover [filter:saturate(1.08)_contrast(1.04)_sepia(.12)_brightness(1.03)]" />
-                <canvas ref={marco} className="pointer-events-none absolute inset-0 h-full w-full" />
-              </>
-            )}
+            <video
+              ref={video}
+              muted
+              playsInline
+              autoPlay
+              className={`absolute inset-0 h-full w-full object-cover [filter:saturate(1.08)_contrast(1.04)_sepia(.12)_brightness(1.03)] ${
+                frontal ? "-scale-x-100" : ""
+              } ${estado === "camara" ? "" : "invisible"}`}
+            />
+            {estado === "camara" && <canvas ref={marco} className="pointer-events-none absolute inset-0 h-full w-full" />}
             {estado === "foto" && (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={foto} alt="Tu foto con el filtro de la boda" className="fundido absolute inset-0 h-full w-full object-cover" />
@@ -192,17 +222,30 @@ export function SeccionFiltro({ d, hashtag }: { d: Datos2; hashtag: string }) {
 
           <div className="mt-5 flex justify-center gap-3">
             {(estado === "inicio" || estado === "error") && (
-              <button type="button" onClick={encender} className="rounded-full bg-burdeos px-7 py-3 text-[11px] tracking-[0.25em] text-marfil uppercase shadow-md">
+              <button type="button" onClick={() => encender()} className="rounded-full bg-burdeos px-7 py-3 text-[11px] tracking-[0.25em] text-marfil uppercase shadow-md">
                 Abrir cámara
               </button>
             )}
             {estado === "camara" && (
-              <button
-                type="button"
-                onClick={disparar}
-                aria-label="Tomar foto"
-                className="h-16 w-16 rounded-full border-4 border-burdeos bg-[#f3d68a] shadow-[0_6px_16px_rgba(78,11,24,.4)] active:scale-95"
-              />
+              <div className="relative flex w-full items-center justify-center">
+                <button
+                  type="button"
+                  onClick={disparar}
+                  aria-label="Tomar foto"
+                  className="h-16 w-16 rounded-full border-4 border-burdeos bg-[#f3d68a] shadow-[0_6px_16px_rgba(78,11,24,.4)] active:scale-95"
+                />
+                <button
+                  type="button"
+                  onClick={() => encender(!frontal)}
+                  aria-label={frontal ? "Usar cámara trasera" : "Usar cámara frontal"}
+                  className="absolute left-4 flex h-11 w-11 items-center justify-center rounded-full border border-burdeos/50 bg-white/70 text-burdeos shadow"
+                >
+                  <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
+                    <path d="M4 8h3l2-3h6l2 3h3v11H4z" />
+                    <path d="M9.5 12.5a3 3 0 0 1 5-1.5M14.5 14.5a3 3 0 0 1-5 1.5M14.5 9.5v1.6h-1.6M9.5 17.5v-1.6h1.6" />
+                  </svg>
+                </button>
+              </div>
             )}
             {estado === "foto" && (
               <>
@@ -211,7 +254,7 @@ export function SeccionFiltro({ d, hashtag }: { d: Datos2; hashtag: string }) {
                 </button>
                 <button
                   type="button"
-                  onClick={encender}
+                  onClick={() => encender()}
                   className="rounded-full border border-burdeos/60 bg-white/60 px-6 py-3 text-[11px] tracking-[0.25em] text-burdeos uppercase"
                 >
                   Otra
