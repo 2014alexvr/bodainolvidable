@@ -114,3 +114,20 @@ body {
   0% { opacity: 1; }
   100% { opacity: 0; visibility: hidden; }
 }
+
+/* Nombres en oro brillante con reflejo que recorre las letras */
+.oro-brillante {
+  display: inline-block;
+  padding: 0 0.12em;
+  background: linear-gradient(100deg, #9a6a12 0%, #e9b949 18%, #fff3b8 30%, #f3cd63 42%, #b9821d 58%, #f7d97a 72%, #fffbe0 80%, #d9a53a 92%, #8f5f10 100%);
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 1px 1px rgba(70, 35, 5, 0.55)) drop-shadow(0 0 10px rgba(255, 236, 190, 0.55));
+  animation: oro-brillo 5s ease-in-out 3.5s infinite;
+}
+@keyframes oro-brillo {
+  0%, 100% { background-position: 100% 0; }
+  50% { background-position: 0% 0; }
+}

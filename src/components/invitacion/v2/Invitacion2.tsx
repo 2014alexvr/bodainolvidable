@@ -126,14 +126,14 @@ function Portada({ d, activa, video }: { d: Datos2; activa: boolean; video: Reac
       {activa && <div className="destello pointer-events-none absolute inset-0" />}
 
       {activa && (
-        <div className="absolute top-[12.5%] left-1/2 w-[62%] -translate-x-1/2 text-center">
+        <div className="absolute top-[19%] left-1/2 w-[66%] -translate-x-1/2 text-center">
           <p className="revelar text-[2.9cqw] font-medium tracking-[0.5em] text-cafe uppercase [animation-delay:1.2s] [text-shadow:0_0_12px_rgba(255,244,230,.9)]">
             Nuestra boda
           </p>
           <p
-            className={`${caligrafia.className} revelar mt-[3cqw] text-[17cqw] leading-[0.95] text-burdeos [animation-delay:1.8s] [text-shadow:0_0_18px_rgba(255,240,225,.95),0_0_4px_rgba(255,240,225,.8)]`}
+            className={`${caligrafia.className} revelar mt-[3cqw] text-[17cqw] leading-[1.05] [animation-delay:1.8s]`}
           >
-            {d.nombre1}
+            <span className="oro-brillante">{d.nombre1}</span>
           </p>
           <p
             className={`${caligrafia.className} revelar text-[10cqw] leading-none text-dorado [animation-delay:2.4s] [text-shadow:0_0_14px_rgba(255,240,225,.95)]`}
@@ -141,12 +141,9 @@ function Portada({ d, activa, video }: { d: Datos2; activa: boolean; video: Reac
             &amp;
           </p>
           <p
-            className={`${caligrafia.className} revelar text-[17cqw] leading-[0.95] text-burdeos [animation-delay:3s] [text-shadow:0_0_18px_rgba(255,240,225,.95),0_0_4px_rgba(255,240,225,.8)]`}
+            className={`${caligrafia.className} revelar text-[17cqw] leading-[1.05] [animation-delay:3s]`}
           >
-            {d.nombre2}
-          </p>
-          <p className="revelar mt-[4cqw] font-serif text-[4.6cqw] tracking-[0.3em] text-cafe [animation-delay:3.8s] [text-shadow:0_0_12px_rgba(255,244,230,.95)]">
-            {d.dia} · {d.mes} · 20{d.anio}
+            <span className="oro-brillante">{d.nombre2}</span>
           </p>
         </div>
       )}
