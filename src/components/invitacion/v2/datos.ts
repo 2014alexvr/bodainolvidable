@@ -13,6 +13,31 @@ export type Lugar2 = {
   finISO: string;
 };
 
+export type Persona = { rol: string; nombres: string; foto: string };
+export type Hotel = { nombre: string; detalle: string; distancia: string; foto: string; reservar: string; mapa: string };
+export type Pregunta = { pregunta: string; opciones: string[]; correcta: number; dato: string };
+
+export type Extra = {
+  /** Código del pase que va en el QR. */
+  codigoPase: string;
+  musica: string;
+  carta: { saludo: string; parrafos: string[]; firma: string };
+  itinerario: { hora: string; titulo: string; detalle: string; icono: "anillos" | "copas" | "cena" | "baile" | "musica" | "bengalas" }[];
+  hoteles: Hotel[];
+  codigoHotel: string;
+  vestimenta: { codigo: string; detalle: string; imagen: string; colores: { nombre: string; hex: string }[]; reservado: string };
+  personas: Persona[];
+  galeria: string[];
+  trivia?: Pregunta[];
+  regalos: { texto: string; tiendas: { nombre: string; url: string }[]; banco: { etiqueta: string; valor: string }[] };
+  hashtag: string;
+  video: { src: string; poster: string };
+  playlist: string;
+  fiesta: string[];
+  contactos: { nombre: string; whatsapp: string }[];
+  negocioWhatsapp: string;
+};
+
 export type Datos2 = {
   slug: string;
   nombre1: string;
@@ -27,6 +52,10 @@ export type Datos2 = {
   mesa: number;
   mensajePase: string;
   audioPase?: string;
+  /** Texto bajo los nombres en el pie. */
+  etiqueta?: string;
+  /** Secciones de la segunda etapa (prueba 3 en adelante). */
+  extra?: Extra;
   medios: {
     sobre: string;
     cuadrosSobre: number;
@@ -87,4 +116,118 @@ export const prueba2: Datos2 = {
       finISO: "20270524T000000Z",
     },
   ],
+};
+
+const M3 = "/coleccion-prueba/prueba-3";
+const img = (n: string) => `${M3}/img/${n}.webp`;
+
+// Prueba 3: reutiliza los medios de la prueba 2 que no cambian y agrega los nuevos en su propia carpeta.
+export const prueba3: Datos2 = {
+  ...prueba2,
+  slug: "prueba-3",
+  etiqueta: "Prueba 3 · Invitación completa",
+  // Fondo en espejo: se repite sin que se note la unión.
+  medios: { ...prueba2.medios, fondo: `${M3}/img/fondo-espejo.webp` },
+  extra: {
+    codigoPase: "XA-0423",
+    musica: `${M3}/audio/musica.m4a`,
+    carta: {
+      saludo: "Queridos familia y amigos:",
+      parrafos: [
+        "Nos conocimos un martes cualquiera, de esos que no prometen nada. Sin saberlo, ese día empezó la historia más bonita de nuestras vidas.",
+        "Hemos reído, viajado, discutido por tonterías y aprendido que el amor se construye en los detalles. Hoy queremos dar el paso más importante, y no lo imaginamos sin ustedes.",
+        "Gracias por acompañarnos en cada etapa. Nos encantará celebrar este día a su lado, con música, abrazos y mucha alegría.",
+      ],
+      firma: "Con todo nuestro cariño",
+    },
+    itinerario: [
+      { hora: "17:00", titulo: "Ceremonia", detalle: "Catedral de San Gabriel", icono: "anillos" },
+      { hora: "18:30", titulo: "Cóctel de bienvenida", detalle: "Jardines de Villa Aurora", icono: "copas" },
+      { hora: "19:30", titulo: "Cena", detalle: "Terraza de los Jardines", icono: "cena" },
+      { hora: "21:30", titulo: "Primer baile", detalle: "Los novios abren la pista", icono: "baile" },
+      { hora: "22:00", titulo: "¡Fiesta!", detalle: "Música y baile hasta tarde", icono: "musica" },
+      { hora: "02:00", titulo: "Despedida", detalle: "Salida con bengalas", icono: "bengalas" },
+    ],
+    hoteles: [
+      {
+        nombre: "Hotel Casa Ámbar",
+        detalle: "Hotel boutique en el Casco Antiguo",
+        distancia: "A 3 minutos a pie de la catedral",
+        foto: img("h1"),
+        reservar: "https://www.booking.com",
+        mapa: "https://maps.google.com/?q=Hotel+Casa+Ambar",
+      },
+      {
+        nombre: "Lago Sereno Resort",
+        detalle: "Habitaciones con vista al lago y piscina",
+        distancia: "A 8 minutos en auto de Villa Aurora",
+        foto: img("h2"),
+        reservar: "https://www.booking.com",
+        mapa: "https://maps.google.com/?q=Lago+Sereno+Resort",
+      },
+    ],
+    codigoHotel: "BODAXA27",
+    vestimenta: {
+      codigo: "Etiqueta formal",
+      detalle: "Ellas, vestido largo. Ellos, traje oscuro o esmoquin.",
+      imagen: img("vest"),
+      colores: [
+        { nombre: "Burdeos", hex: "#7a1426" },
+        { nombre: "Champaña", hex: "#e8d3a8" },
+        { nombre: "Dorado", hex: "#c9a24a" },
+        { nombre: "Verde oliva", hex: "#6b7044" },
+        { nombre: "Azul noche", hex: "#1f2a44" },
+      ],
+      reservado: "El blanco y el marfil, reservados para la novia.",
+    },
+    personas: [
+      { rol: "Padres de la novia", nombres: "Rosa y Fernando", foto: img("pp1") },
+      { rol: "Padres del novio", nombres: "Elena y Martín", foto: img("pp2") },
+      { rol: "Padrinos", nombres: "Camila y Andrés", foto: img("pp3") },
+    ],
+    galeria: ["pareja", "g1", "g2", "g3", "g4", "g5"].map(img),
+    trivia: [
+      {
+        pregunta: "¿Dónde se conocieron?",
+        opciones: ["En la universidad", "En un café", "En un viaje"],
+        correcta: 1,
+        dato: "Fue en un café, un martes cualquiera. Ella pidió el último croissant… y él se lo cedió.",
+      },
+      {
+        pregunta: "¿Quién dijo «te quiero» primero?",
+        opciones: ["Ximena", "Alex", "Los dos a la vez"],
+        correcta: 1,
+        dato: "Alex, a los tres meses, mientras caminaban bajo la lluvia.",
+      },
+      {
+        pregunta: "¿Dónde fue la propuesta?",
+        opciones: ["En la playa", "En una terraza junto al lago", "En casa"],
+        correcta: 1,
+        dato: "En una terraza junto al lago, al atardecer y con velas.",
+      },
+    ],
+    regalos: {
+      texto: "Su presencia es nuestro mejor regalo. Si además desean tener un detalle con nosotros, aquí les dejamos algunas opciones.",
+      tiendas: [
+        { nombre: "Amazon", url: "https://www.amazon.com/wedding/" },
+        { nombre: "Crate & Barrel", url: "https://www.crateandbarrel.com/gift-registry/" },
+        { nombre: "El Corte Inglés", url: "https://www.elcorteingles.es/listas-de-boda/" },
+      ],
+      banco: [
+        { etiqueta: "Banco", valor: "Banco Aurora" },
+        { etiqueta: "Titular", valor: "Ximena y Alex" },
+        { etiqueta: "Cuenta", valor: "0000-1234-5678" },
+        { etiqueta: "Correo", valor: "regalos@ximenayalex.com" },
+      ],
+    },
+    hashtag: "#XimenaYAlex2027",
+    video: { src: `${M3}/video/pareja.mp4`, poster: img("video-poster") },
+    playlist: "https://open.spotify.com/search/boda%20rom%C3%A1ntica",
+    fiesta: ["f1", "f2", "f3", "f4"].map(img),
+    contactos: [
+      { nombre: "Ximena", whatsapp: "56900000001" },
+      { nombre: "Alex", whatsapp: "56900000002" },
+    ],
+    negocioWhatsapp: "56900000099",
+  },
 };

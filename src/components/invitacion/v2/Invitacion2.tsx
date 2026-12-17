@@ -1,72 +1,32 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Great_Vibes } from "next/font/google";
 import { AperturaCuadros } from "../AperturaCuadros";
 import { CuentaRegresiva } from "../CuentaRegresiva";
 import { RascaNumero } from "./RascaNumero";
 import type { Datos2, Lugar2 } from "./datos";
-
-const caligrafia = Great_Vibes({ subsets: ["latin"], weight: "400" });
-
-/* ---------- piezas comunes ---------- */
-
-/** Aparece suavemente cuando entra en pantalla. */
-function Aparece({ children, retraso = 0, className = "" }: { children: React.ReactNode; retraso?: number; className?: string }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [visible, setVisible] = useState(false);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const io = new IntersectionObserver(
-      ([e]) => {
-        if (e.isIntersecting) {
-          setVisible(true);
-          io.disconnect();
-        }
-      },
-      { threshold: 0.15 },
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
-  return (
-    <div
-      ref={ref}
-      className={`transition-all duration-[1400ms] ease-[cubic-bezier(.2,.7,.2,1)] ${
-        visible ? "translate-y-0 opacity-100 blur-0" : "translate-y-6 opacity-0 blur-[6px]"
-      } ${className}`}
-      style={{ transitionDelay: `${retraso}ms` }}
-    >
-      {children}
-    </div>
-  );
-}
-
-function Ornamento() {
-  return (
-    <svg viewBox="0 0 160 20" className="mx-auto h-5 w-40 text-dorado" aria-hidden="true">
-      <path d="M0 10 H62" stroke="currentColor" strokeWidth=".8" />
-      <path d="M98 10 H160" stroke="currentColor" strokeWidth=".8" />
-      <path d="M80 2 C86 6 86 14 80 18 C74 14 74 6 80 2 Z" fill="none" stroke="currentColor" strokeWidth=".9" />
-      <path d="M80 5 V15" stroke="currentColor" strokeWidth=".6" />
-      <circle cx="68" cy="10" r="1.6" fill="currentColor" />
-      <circle cx="92" cy="10" r="1.6" fill="currentColor" />
-    </svg>
-  );
-}
-
-function Titulo({ antetitulo, titulo }: { antetitulo: string; titulo: string }) {
-  return (
-    <Aparece className="text-center">
-      <Ornamento />
-      <p className="mt-5 text-[11px] font-medium tracking-[0.42em] text-cafe/80 uppercase">{antetitulo}</p>
-      <h2 className="mx-auto mt-3 max-w-[320px] font-serif text-[25px] leading-snug font-medium tracking-[0.12em] text-burdeos uppercase">
-        {titulo}
-      </h2>
-    </Aparece>
-  );
-}
+import { Aparece, Ornamento, Titulo, caligrafia } from "./comunes";
+import {
+  MusicaFondo,
+  PaseQR,
+  SeccionCarta,
+  SeccionConfirmar,
+  SeccionDudas,
+  SeccionFiesta,
+  SeccionGaleria,
+  SeccionGracias,
+  SeccionHashtag,
+  SeccionHoteles,
+  SeccionItinerario,
+  SeccionPersonas,
+  SeccionPlaylist,
+  SeccionRegalos,
+  SeccionTrivia,
+  SeccionVestimenta,
+  SeccionVideo,
+  useInvitado,
+} from "./Secciones3";
+import { SeccionFiltro } from "./FiltroCamara";
 
 function agendar(nombre: string, l: Lugar2) {
   const ics = [
@@ -245,12 +205,7 @@ function AudioPase({ src }: { src: string }) {
   );
 }
 
-function SeccionPase({ d }: { d: Datos2 }) {
-  const [invitado, setInvitado] = useState(d.invitadoPorDefecto);
-  useEffect(() => {
-    const n = new URLSearchParams(window.location.search).get("invitado");
-    if (n) setInvitado(n.slice(0, 60));
-  }, []);
+function SeccionPase({ d, invitado }: { d: Datos2; invitado: string }) {
 
   return (
     <section className="px-6 py-16">
@@ -288,6 +243,7 @@ function SeccionPase({ d }: { d: Datos2 }) {
                   <p className="mt-1 font-serif text-[15px] text-cafe">{d.mesa}</p>
                 </div>
               </div>
+              {d.extra && <PaseQR d={d} invitado={invitado} />}
             </div>
           </div>
         </div>
@@ -343,6 +299,9 @@ function SeccionLugares({ d }: { d: Datos2 }) {
 export function Invitacion2({ d }: { d: Datos2 }) {
   const [abierta, setAbierta] = useState(false);
   const video = useRef<HTMLVideoElement>(null);
+  const musica = useRef<HTMLAudioElement>(null);
+  const invitado = useInvitado(d.invitadoPorDefecto);
+  const x = d.extra;
 
   useEffect(() => {
     document.documentElement.style.overflow = abierta ? "" : "hidden";
@@ -361,10 +320,18 @@ export function Invitacion2({ d }: { d: Datos2 }) {
         v.currentTime = 0;
       })
       .catch(() => {});
+    // La música empieza con el mismo toque del sello.
+    const m = musica.current;
+    if (m) {
+      m.volume = 0.55;
+      m.play().catch(() => {});
+    }
   }, []);
 
   return (
     <div className="mx-auto max-w-[480px] bg-marfil shadow-[0_0_60px_rgba(0,0,0,.25)]">
+      {x && <audio ref={musica} src={x.musica} loop preload="auto" />}
+      {x && <MusicaFondo audio={musica} visible={abierta} />}
       <div className="escenario">
         <div className="escena" style={{ containerType: "inline-size" }}>
           <AperturaCuadros
@@ -397,15 +364,35 @@ export function Invitacion2({ d }: { d: Datos2 }) {
         style={{ backgroundImage: `url(${d.medios.fondo})` }}
       >
         <SeccionFecha d={d} />
-        <SeccionPase d={d} />
+        <SeccionPase d={d} invitado={invitado} />
+        {x && <SeccionCarta d={d} x={x} />}
         <SeccionLugares d={d} />
+        {x && (
+          <>
+            <SeccionItinerario x={x} />
+            <SeccionHoteles x={x} />
+            <SeccionVestimenta x={x} />
+            <SeccionPersonas x={x} />
+            <SeccionGaleria x={x} />
+            {x.trivia && <SeccionTrivia x={x} />}
+            <SeccionRegalos x={x} />
+            <SeccionHashtag x={x} />
+            <SeccionVideo x={x} />
+            <SeccionPlaylist x={x} />
+            <SeccionConfirmar d={d} invitado={invitado} />
+            <SeccionFiltro d={d} hashtag={x.hashtag} />
+            <SeccionFiesta x={x} />
+            <SeccionDudas d={d} x={x} />
+            <SeccionGracias d={d} x={x} />
+          </>
+        )}
 
         <footer className="px-6 pt-10 pb-14 text-center">
           <Ornamento />
           <p className={`${caligrafia.className} mt-6 text-5xl text-burdeos`}>
             {d.nombre1} &amp; {d.nombre2}
           </p>
-          <p className="mt-3 text-[11px] tracking-[0.3em] text-cafe uppercase">Prueba 2 · Primera etapa</p>
+          <p className="mt-3 text-[11px] tracking-[0.3em] text-cafe uppercase">{d.etiqueta ?? "Prueba 2 · Primera etapa"}</p>
           <a
             href="https://bodainolvidable.com"
             className="mt-8 inline-block text-[11px] tracking-wide text-cafe/70 underline-offset-4 hover:underline"
