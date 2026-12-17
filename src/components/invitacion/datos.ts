@@ -66,7 +66,7 @@ export const invitacionPrueba: DatosInvitacion = {
   fotoRasca: "/coleccion-prueba/rasca.jpg",
   fotoHistoria: "/coleccion-prueba/historia.jpg",
   medios: {
-    apertura: "/coleccion-prueba/apertura",
+    apertura: "/coleccion-prueba/prueba-1",
     cuadros: 169,
   },
 };
