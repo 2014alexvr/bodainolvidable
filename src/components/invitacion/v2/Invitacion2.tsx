@@ -199,6 +199,55 @@ function SeccionFecha({ d }: { d: Datos2 }) {
   );
 }
 
+function AudioPase({ src }: { src: string }) {
+  const ref = useRef<HTMLAudioElement>(null);
+  const [sonando, setSonando] = useState(false);
+  const [avance, setAvance] = useState(0);
+  const alternar = () => {
+    const a = ref.current;
+    if (!a) return;
+    if (a.paused) a.play().catch(() => {});
+    else a.pause();
+  };
+  return (
+    <div className="mt-5 flex items-center gap-3 rounded-full border border-dorado/50 bg-white/50 py-2 pr-4 pl-2 text-left">
+      <audio
+        ref={ref}
+        src={src}
+        preload="metadata"
+        onPlay={() => setSonando(true)}
+        onPause={() => setSonando(false)}
+        onEnded={() => {
+          setSonando(false);
+          setAvance(0);
+        }}
+        onTimeUpdate={(e) => {
+          const a = e.currentTarget;
+          if (a.duration) setAvance(a.currentTime / a.duration);
+        }}
+      />
+      <button
+        type="button"
+        onClick={alternar}
+        aria-label={sonando ? "Pausar mensaje de voz" : "Escuchar mensaje de voz"}
+        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-burdeos text-marfil shadow-[0_4px_12px_rgba(110,30,40,.35)]"
+      >
+        {sonando ? (
+          <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1" /><rect x="14" y="5" width="4" height="14" rx="1" /></svg>
+        ) : (
+          <svg viewBox="0 0 24 24" className="ml-0.5 h-5 w-5" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" /></svg>
+        )}
+      </button>
+      <div className="flex-1">
+        <p className="text-[10px] tracking-[0.3em] text-dorado uppercase">{sonando ? "Escuchando…" : "Mensaje de voz"}</p>
+        <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-dorado/25">
+          <div className="h-full rounded-full bg-burdeos transition-[width] duration-200" style={{ width: `${avance * 100}%` }} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function SeccionPase({ d }: { d: Datos2 }) {
   const [invitado, setInvitado] = useState(d.invitadoPorDefecto);
   useEffect(() => {
@@ -225,6 +274,7 @@ function SeccionPase({ d }: { d: Datos2 }) {
                 {d.nombre1} &amp; {d.nombre2}
               </p>
               <p className="mt-4 font-serif text-[15px] leading-relaxed text-cafe italic">“{d.mensajePase}”</p>
+              {d.audioPase && <AudioPase src={d.audioPase} />}
               <div className="mt-5 grid grid-cols-3 gap-2 border-t border-dorado/40 pt-4 text-center">
                 <div>
                   <p className="text-[9px] tracking-[0.3em] text-dorado uppercase">Fecha</p>

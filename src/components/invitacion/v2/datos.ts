@@ -26,6 +26,7 @@ export type Datos2 = {
   personas: number;
   mesa: number;
   mensajePase: string;
+  audioPase?: string;
   medios: {
     sobre: string;
     cuadrosSobre: number;
@@ -48,11 +49,12 @@ export const prueba2: Datos2 = {
   mes: "05",
   anio: "27",
   fechaLarga: "Domingo 23 de mayo de 2027",
-  invitadoPorDefecto: "Familia Valdés",
+  invitadoPorDefecto: "Hermana Pia y Familia",
   personas: 2,
   mesa: 4,
   mensajePase:
     "Hay personas que hacen más bonito cualquier momento, y ustedes son de esas. Nos haría muy felices verlos ese día, celebrando a nuestro lado.",
+  audioPase: `${M}/audio/saludo-pia.m4a`,
   medios: {
     sobre: `${M}/sobre`,
     cuadrosSobre: 169,
