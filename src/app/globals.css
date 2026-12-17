@@ -104,3 +104,13 @@ body {
   from { opacity: 0; filter: blur(8px); transform: translateY(6px); }
   to { opacity: 1; filter: blur(0); transform: none; }
 }
+
+/* Destello dorado al pasar del sobre a la portada */
+.destello {
+  background: radial-gradient(circle at 50% 52%, rgba(255, 250, 235, 1) 0%, rgba(255, 228, 170, 0.85) 40%, rgba(240, 200, 120, 0.4) 75%, rgba(240, 200, 120, 0) 100%);
+  animation: destello 2.2s ease-out both;
+}
+@keyframes destello {
+  0% { opacity: 1; }
+  100% { opacity: 0; visibility: hidden; }
+}

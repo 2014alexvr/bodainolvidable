@@ -1,0 +1,372 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Great_Vibes } from "next/font/google";
+import { AperturaCuadros } from "../AperturaCuadros";
+import { CuentaRegresiva } from "../CuentaRegresiva";
+import { RascaNumero } from "./RascaNumero";
+import type { Datos2, Lugar2 } from "./datos";
+
+const caligrafia = Great_Vibes({ subsets: ["latin"], weight: "400" });
+
+/* ---------- piezas comunes ---------- */
+
+/** Aparece suavemente cuando entra en pantalla. */
+function Aparece({ children, retraso = 0, className = "" }: { children: React.ReactNode; retraso?: number; className?: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (e.isIntersecting) {
+          setVisible(true);
+          io.disconnect();
+        }
+      },
+      { threshold: 0.15 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  return (
+    <div
+      ref={ref}
+      className={`transition-all duration-[1400ms] ease-[cubic-bezier(.2,.7,.2,1)] ${
+        visible ? "translate-y-0 opacity-100 blur-0" : "translate-y-6 opacity-0 blur-[6px]"
+      } ${className}`}
+      style={{ transitionDelay: `${retraso}ms` }}
+    >
+      {children}
+    </div>
+  );
+}
+
+function Ornamento() {
+  return (
+    <svg viewBox="0 0 160 20" className="mx-auto h-5 w-40 text-dorado" aria-hidden="true">
+      <path d="M0 10 H62" stroke="currentColor" strokeWidth=".8" />
+      <path d="M98 10 H160" stroke="currentColor" strokeWidth=".8" />
+      <path d="M80 2 C86 6 86 14 80 18 C74 14 74 6 80 2 Z" fill="none" stroke="currentColor" strokeWidth=".9" />
+      <path d="M80 5 V15" stroke="currentColor" strokeWidth=".6" />
+      <circle cx="68" cy="10" r="1.6" fill="currentColor" />
+      <circle cx="92" cy="10" r="1.6" fill="currentColor" />
+    </svg>
+  );
+}
+
+function Titulo({ antetitulo, titulo }: { antetitulo: string; titulo: string }) {
+  return (
+    <Aparece className="text-center">
+      <Ornamento />
+      <p className="mt-5 text-[11px] font-medium tracking-[0.42em] text-cafe/80 uppercase">{antetitulo}</p>
+      <h2 className="mx-auto mt-3 max-w-[320px] font-serif text-[25px] leading-snug font-medium tracking-[0.12em] text-burdeos uppercase">
+        {titulo}
+      </h2>
+    </Aparece>
+  );
+}
+
+function agendar(nombre: string, l: Lugar2) {
+  const ics = [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//Boda Inolvidable//ES",
+    "BEGIN:VEVENT",
+    `UID:${l.inicioISO}-${l.tipo}@bodainolvidable.com`,
+    `DTSTAMP:${l.inicioISO}`,
+    `DTSTART:${l.inicioISO}`,
+    `DTEND:${l.finISO}`,
+    `SUMMARY:${l.tipo} · ${nombre}`,
+    `LOCATION:${l.nombre}, ${l.direccion}`,
+    "END:VEVENT",
+    "END:VCALENDAR",
+  ].join("\r\n");
+  const url = URL.createObjectURL(new Blob([ics], { type: "text/calendar" }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `${l.tipo.toLowerCase()}.ics`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+
+/* ---------- portada animada (cisnes) ---------- */
+
+function Portada({ d, activa, video }: { d: Datos2; activa: boolean; video: React.RefObject<HTMLVideoElement | null> }) {
+  const [respaldo, setRespaldo] = useState(false);
+
+  useEffect(() => {
+    if (!activa) return;
+    const v = video.current;
+    if (!v) return;
+    v.currentTime = 0;
+    v.play().catch(() => setRespaldo(true));
+  }, [activa, video]);
+
+  return (
+    <div
+      className={`absolute inset-0 transition-opacity duration-[1600ms] ${activa ? "opacity-100" : "pointer-events-none opacity-0"}`}
+    >
+      <video
+        ref={video}
+        src={d.medios.portadaVideo}
+        poster={d.medios.portadaInicio}
+        muted
+        playsInline
+        preload="auto"
+        className="absolute inset-0 h-full w-full object-cover"
+      />
+      {respaldo && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={d.medios.portadaFin} alt="" className="fundido absolute inset-0 h-full w-full object-cover" />
+      )}
+
+      {/* destello dorado de entrada */}
+      {activa && <div className="destello pointer-events-none absolute inset-0" />}
+
+      {activa && (
+        <div className="absolute top-[12.5%] left-1/2 w-[62%] -translate-x-1/2 text-center">
+          <p className="revelar text-[2.9cqw] font-medium tracking-[0.5em] text-cafe uppercase [animation-delay:1.2s] [text-shadow:0_0_12px_rgba(255,244,230,.9)]">
+            Nuestra boda
+          </p>
+          <p
+            className={`${caligrafia.className} revelar mt-[3cqw] text-[17cqw] leading-[0.95] text-burdeos [animation-delay:1.8s] [text-shadow:0_0_18px_rgba(255,240,225,.95),0_0_4px_rgba(255,240,225,.8)]`}
+          >
+            {d.nombre1}
+          </p>
+          <p
+            className={`${caligrafia.className} revelar text-[10cqw] leading-none text-dorado [animation-delay:2.4s] [text-shadow:0_0_14px_rgba(255,240,225,.95)]`}
+          >
+            &amp;
+          </p>
+          <p
+            className={`${caligrafia.className} revelar text-[17cqw] leading-[0.95] text-burdeos [animation-delay:3s] [text-shadow:0_0_18px_rgba(255,240,225,.95),0_0_4px_rgba(255,240,225,.8)]`}
+          >
+            {d.nombre2}
+          </p>
+          <p className="revelar mt-[4cqw] font-serif text-[4.6cqw] tracking-[0.3em] text-cafe [animation-delay:3.8s] [text-shadow:0_0_12px_rgba(255,244,230,.95)]">
+            {d.dia} · {d.mes} · 20{d.anio}
+          </p>
+        </div>
+      )}
+
+      {activa && (
+        <div className="pista absolute bottom-[3%] left-0 w-full text-center [animation-delay:5s]">
+          <p className="text-[2.6cqw] tracking-[0.35em] text-marfil uppercase [text-shadow:0_1px_6px_rgba(40,20,10,.8)]">
+            Desliza hacia abajo
+          </p>
+          <svg viewBox="0 0 24 24" className="mx-auto mt-1 h-[6cqw] w-[6cqw] text-marfil drop-shadow" aria-hidden="true">
+            <path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" strokeWidth="1.6" />
+          </svg>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ---------- secciones ---------- */
+
+function SeccionFecha({ d }: { d: Datos2 }) {
+  const [hechos, setHechos] = useState(0);
+  const sumar = useCallback(() => setHechos((n) => n + 1), []);
+  const pasos = ["Primero, el día…", "Ahora el mes…", "Y por último, el año…", ""];
+
+  return (
+    <section className="px-7 py-16">
+      <Titulo antetitulo="La fecha" titulo="Raspa para revelar" />
+      <Aparece retraso={200}>
+        <div className="mx-auto mt-10 grid max-w-[330px] grid-cols-3 gap-4" style={{ containerType: "inline-size" }}>
+          <RascaNumero valor={d.dia} onListo={sumar} />
+          <RascaNumero valor={d.mes} onListo={sumar} />
+          <RascaNumero valor={d.anio} onListo={sumar} />
+        </div>
+      </Aparece>
+      <p className="mt-6 h-6 text-center font-serif text-lg text-cafe italic">{pasos[Math.min(hechos, 3)]}</p>
+
+      <div
+        className={`grid transition-all duration-1000 ${hechos >= 3 ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}
+      >
+        <div className="overflow-hidden text-center">
+          <p className={`${caligrafia.className} mt-2 text-5xl text-burdeos`}>¡Guarda la fecha!</p>
+          <p className="mt-3 text-xs tracking-[0.3em] text-cafe uppercase">{d.fechaLarga}</p>
+          <div className="mx-auto mt-8 max-w-[340px]">
+            <CuentaRegresiva fechaISO={d.fechaISO} />
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function SeccionPase({ d }: { d: Datos2 }) {
+  const [invitado, setInvitado] = useState(d.invitadoPorDefecto);
+  useEffect(() => {
+    const n = new URLSearchParams(window.location.search).get("invitado");
+    if (n) setInvitado(n.slice(0, 60));
+  }, []);
+
+  return (
+    <section className="px-6 py-16">
+      <Titulo antetitulo="Pase del invitado" titulo="Con cariño, te esperamos" />
+      <Aparece retraso={200}>
+        <div className="relative mx-auto mt-10 max-w-[360px] rotate-[-1.2deg] rounded-[6px] bg-[linear-gradient(135deg,#fbf6ec,#f1e6d2)] p-2 shadow-[0_18px_40px_rgba(90,59,40,.25)]">
+          <div className="relative flex rounded-[4px] border border-dorado/60">
+            {/* talón */}
+            <div className="flex w-12 items-center justify-center border-r border-dashed border-dorado/60">
+              <span className="-rotate-90 font-serif text-sm tracking-[0.45em] whitespace-nowrap text-burdeos uppercase">
+                Boda
+              </span>
+            </div>
+            <div className="flex-1 px-5 py-6 text-center">
+              <p className="text-[10px] font-medium tracking-[0.4em] text-dorado uppercase">Un mensaje para</p>
+              <p className="mt-2 font-serif text-[28px] leading-tight text-burdeos">{invitado}</p>
+              <p className={`${caligrafia.className} mt-1 text-2xl text-cafe`}>
+                {d.nombre1} &amp; {d.nombre2}
+              </p>
+              <p className="mt-4 font-serif text-[15px] leading-relaxed text-cafe italic">“{d.mensajePase}”</p>
+              <div className="mt-5 grid grid-cols-3 gap-2 border-t border-dorado/40 pt-4 text-center">
+                <div>
+                  <p className="text-[9px] tracking-[0.3em] text-dorado uppercase">Fecha</p>
+                  <p className="mt-1 font-serif text-[15px] text-cafe">
+                    {d.dia}·{d.mes}·{d.anio}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-[9px] tracking-[0.3em] text-dorado uppercase">Personas</p>
+                  <p className="mt-1 font-serif text-[15px] text-cafe">{d.personas}</p>
+                </div>
+                <div>
+                  <p className="text-[9px] tracking-[0.3em] text-dorado uppercase">Mesa</p>
+                  <p className="mt-1 font-serif text-[15px] text-cafe">{d.mesa}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </Aparece>
+    </section>
+  );
+}
+
+function SeccionLugares({ d }: { d: Datos2 }) {
+  return (
+    <section className="px-6 py-16">
+      <Titulo antetitulo="Ceremonia y fiesta" titulo="Dónde y cuándo" />
+      <div className="mt-10 space-y-8">
+        {d.lugares.map((l, i) => (
+          <Aparece key={l.tipo} retraso={i * 150}>
+            <article className="overflow-hidden rounded-[22px] bg-[#fbf7f0]/90 shadow-[0_16px_40px_rgba(90,59,40,.18)] ring-1 ring-dorado/30">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={l.foto} alt={l.nombre} loading="lazy" className="aspect-[3/2] w-full object-cover" />
+              <div className="px-6 pt-6 pb-7 text-center">
+                <p className={`${caligrafia.className} text-[40px] leading-none text-burdeos`}>{l.tipo}</p>
+                <p className="mt-3 font-serif text-xl text-cafe">{l.nombre}</p>
+                <p className="mt-1 text-[13px] text-cafe/75">{l.detalle}</p>
+                <p className="mt-4 text-[13px] text-cafe">{l.fechaHora}</p>
+                <p className="text-[13px] text-cafe/75">{l.direccion}</p>
+                <div className="mt-6 flex justify-center gap-3">
+                  <a
+                    href={l.mapa}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="rounded-full bg-burdeos px-6 py-2.5 text-[11px] tracking-[0.25em] text-marfil uppercase shadow-md"
+                  >
+                    Ver mapa
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => agendar(`${d.nombre1} & ${d.nombre2}`, l)}
+                    className="rounded-full border border-burdeos/60 bg-white/60 px-6 py-2.5 text-[11px] tracking-[0.25em] text-burdeos uppercase"
+                  >
+                    Agendar
+                  </button>
+                </div>
+              </div>
+            </article>
+          </Aparece>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+/* ---------- invitación completa ---------- */
+
+export function Invitacion2({ d }: { d: Datos2 }) {
+  const [abierta, setAbierta] = useState(false);
+  const video = useRef<HTMLVideoElement>(null);
+
+  useEffect(() => {
+    document.documentElement.style.overflow = abierta ? "" : "hidden";
+    return () => {
+      document.documentElement.style.overflow = "";
+    };
+  }, [abierta]);
+
+  // En el toque del sello se "desbloquea" el video (iPhone exige un gesto del usuario).
+  const desbloquear = useCallback(() => {
+    const v = video.current;
+    if (!v) return;
+    v.play()
+      .then(() => {
+        v.pause();
+        v.currentTime = 0;
+      })
+      .catch(() => {});
+  }, []);
+
+  return (
+    <div className="mx-auto max-w-[480px] bg-marfil shadow-[0_0_60px_rgba(0,0,0,.25)]">
+      <div className="escenario">
+        <div className="escena" style={{ containerType: "inline-size" }}>
+          <AperturaCuadros
+            carpeta={d.medios.sobre}
+            cuadros={d.medios.cuadrosSobre}
+            fps={24}
+            zona={{ cx: 0.47, cy: 0.5, r: 0.17 }}
+            luz={{
+              cx: 0.5,
+              cy: 0.52,
+              curva: [
+                [0, 0.08],
+                [0.25, 0.2],
+                [0.55, 0.32],
+                [0.72, 0.62],
+                [0.86, 0.35],
+                [1, 0.5],
+              ],
+            }}
+            pista="Toquen el sello para abrir"
+            onToque={desbloquear}
+            onFin={() => setAbierta(true)}
+          />
+          <Portada d={d} activa={abierta} video={video} />
+        </div>
+      </div>
+
+      <div
+        className="bg-marfil bg-[length:100%_auto] bg-repeat-y"
+        style={{ backgroundImage: `url(${d.medios.fondo})` }}
+      >
+        <SeccionFecha d={d} />
+        <SeccionPase d={d} />
+        <SeccionLugares d={d} />
+
+        <footer className="px-6 pt-10 pb-14 text-center">
+          <Ornamento />
+          <p className={`${caligrafia.className} mt-6 text-5xl text-burdeos`}>
+            {d.nombre1} &amp; {d.nombre2}
+          </p>
+          <p className="mt-3 text-[11px] tracking-[0.3em] text-cafe uppercase">Prueba 2 · Primera etapa</p>
+          <a
+            href="https://bodainolvidable.com"
+            className="mt-8 inline-block text-[11px] tracking-wide text-cafe/70 underline-offset-4 hover:underline"
+          >
+            Invitación creada con Boda Inolvidable · bodainolvidable.com
+          </a>
+        </footer>
+      </div>
+    </div>
+  );
+}

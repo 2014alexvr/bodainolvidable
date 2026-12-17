@@ -26,6 +26,8 @@ type Props = {
   zona: { cx: number; cy: number; r: number };
   pista?: string;
   onFin: () => void;
+  /** se llama en el instante del toque (sirve para habilitar video/audio en iPhone) */
+  onToque?: () => void;
   children?: React.ReactNode; // lo que aparece sobre el último cuadro
 };
 
@@ -45,7 +47,7 @@ function intensidad(curva: [number, number][], p: number) {
   return curva[curva.length - 1][1];
 }
 
-export function AperturaCuadros({ carpeta, cuadros, fps = 24, luz, zona, pista, onFin, children }: Props) {
+export function AperturaCuadros({ carpeta, cuadros, fps = 24, luz, zona, pista, onFin, onToque, children }: Props) {
   const lienzo = useRef<HTMLCanvasElement>(null);
   const brillo = useRef<HTMLCanvasElement>(null);
   const imgs = useRef<HTMLImageElement[]>([]);
@@ -255,6 +257,7 @@ export function AperturaCuadros({ carpeta, cuadros, fps = 24, luz, zona, pista, 
 
   function tocar() {
     if (estado !== "espera") return;
+    onToque?.();
     if (cargados >= cuadros * 0.35) reproducir();
     else setEstado("cargando");
   }
