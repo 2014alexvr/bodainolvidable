@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AperturaCuadros } from "../AperturaCuadros";
 import { CuentaRegresiva } from "../CuentaRegresiva";
 import { RascaNumero } from "./RascaNumero";
@@ -53,6 +53,14 @@ function agendar(nombre: string, l: Lugar2) {
 
 /* ---------- portada animada (cisnes) ---------- */
 
+/**
+ * Tamaño (en cqw) de los nombres en la portada: el mismo para los dos, lo más grande posible
+ * sin que el más largo se salga del arco (la caligrafía mide ~0,3 em por letra).
+ */
+function tamanoNombres(n1: string, n2: string) {
+  return Math.min(17, 52 / (Math.max(n1.length, n2.length) * 0.3));
+}
+
 function Portada({ d, activa, video }: { d: Datos2; activa: boolean; video: React.RefObject<HTMLVideoElement | null> }) {
   const [respaldo, setRespaldo] = useState(false);
 
@@ -93,9 +101,10 @@ function Portada({ d, activa, video }: { d: Datos2; activa: boolean; video: Reac
             Nuestra boda
           </p>
           <p
-            className={`${caligrafia.className} revelar mt-[3cqw] text-[17cqw] leading-[1.05] [animation-delay:1.8s]`}
+            className={`${caligrafia.className} revelar mt-[3cqw] leading-[1.05] [animation-delay:1.8s]`}
+            style={{ fontSize: `${tamanoNombres(d.nombre1, d.nombre2)}cqw` }}
           >
-            <span className="oro-brillante">{d.nombre1}</span>
+            <span className="oro-brillante whitespace-nowrap">{d.nombre1}</span>
           </p>
           <p
             className={`${caligrafia.className} revelar text-[10cqw] leading-none text-dorado [animation-delay:2.4s] [text-shadow:0_0_14px_rgba(255,240,225,.95)]`}
@@ -103,9 +112,10 @@ function Portada({ d, activa, video }: { d: Datos2; activa: boolean; video: Reac
             &amp;
           </p>
           <p
-            className={`${caligrafia.className} revelar text-[17cqw] leading-[1.05] [animation-delay:3s]`}
+            className={`${caligrafia.className} revelar leading-[1.05] [animation-delay:3s]`}
+            style={{ fontSize: `${tamanoNombres(d.nombre1, d.nombre2)}cqw` }}
           >
-            <span className="oro-brillante">{d.nombre2}</span>
+            <span className="oro-brillante whitespace-nowrap">{d.nombre2}</span>
           </p>
         </div>
       )}
@@ -242,7 +252,7 @@ function SeccionPase({ d, invitado }: { d: Datos2; invitado: string }) {
                 </div>
                 <div>
                   <p className="text-[9px] tracking-[0.3em] text-dorado uppercase">Mesa</p>
-                  <p className="mt-1 font-serif text-[15px] text-cafe">{d.mesa}</p>
+                  <p className="mt-1 font-serif text-[15px] text-cafe">{d.mesa ?? "Por asignar"}</p>
                 </div>
               </div>
               {d.extra && <PaseQR d={d} invitado={invitado} />}
@@ -304,6 +314,13 @@ export function Invitacion2({ d }: { d: Datos2 }) {
   const musica = useRef<HTMLAudioElement>(null);
   const invitado = useInvitado(d.invitadoPorDefecto);
   const x = d.extra;
+  const sello = useMemo(
+    () =>
+      d.medios.pistaSello
+        ? { pista: d.medios.pistaSello, iniciales: [d.nombre1[0], d.nombre2[0]] as [string, string] }
+        : undefined,
+    [d.medios.pistaSello, d.nombre1, d.nombre2],
+  );
 
   useEffect(() => {
     document.documentElement.style.overflow = abierta ? "" : "hidden";
@@ -332,8 +349,8 @@ export function Invitacion2({ d }: { d: Datos2 }) {
 
   return (
     <div className="mx-auto max-w-[480px] bg-marfil shadow-[0_0_60px_rgba(0,0,0,.25)]">
-      {x && <audio ref={musica} src={x.musica} loop preload="auto" />}
-      {x && <MusicaFondo audio={musica} visible={abierta} />}
+      {x?.musica && <audio ref={musica} src={x.musica} loop preload="auto" />}
+      {x?.musica && <MusicaFondo audio={musica} visible={abierta} />}
       <div className="escenario">
         <div className="escena" style={{ containerType: "inline-size" }}>
           <AperturaCuadros
@@ -356,6 +373,7 @@ export function Invitacion2({ d }: { d: Datos2 }) {
             pista="Toquen el sello para abrir"
             onToque={desbloquear}
             onFin={() => setAbierta(true)}
+            sello={sello}
           />
           <Portada d={d} activa={abierta} video={video} />
         </div>
@@ -367,24 +385,25 @@ export function Invitacion2({ d }: { d: Datos2 }) {
       >
         <SeccionFecha d={d} />
         <SeccionPase d={d} invitado={invitado} />
-        {x && <SeccionCarta d={d} x={x} />}
+        {x?.carta && <SeccionCarta d={d} x={x} />}
         <SeccionLugares d={d} />
         {x && (
           <>
-            <SeccionItinerario x={x} />
-            <SeccionHoteles x={x} />
-            <SeccionVestimenta x={x} />
-            <SeccionPersonas x={x} />
-            <SeccionGaleria x={x} />
-            {x.trivia && <SeccionTrivia x={x} />}
-            <SeccionRegalos x={x} />
-            <SeccionHashtag x={x} />
-            <SeccionVideo x={x} />
-            <SeccionPlaylist x={x} />
+            {/* Cada sección aparece solo si la pareja la incluyó en sus datos. */}
+            {!!x.itinerario?.length && <SeccionItinerario x={x} />}
+            {!!x.hoteles?.length && <SeccionHoteles x={x} />}
+            {x.vestimenta && <SeccionVestimenta x={x} />}
+            {!!x.personas?.length && <SeccionPersonas x={x} />}
+            {!!x.galeria?.length && <SeccionGaleria x={x} />}
+            {!!x.trivia?.length && <SeccionTrivia x={x} />}
+            {x.regalos && <SeccionRegalos x={x} />}
+            {x.hashtag && <SeccionHashtag x={x} />}
+            {x.video && <SeccionVideo x={x} />}
+            {x.playlist && <SeccionPlaylist x={x} />}
             <SeccionConfirmar d={d} invitado={invitado} />
-            <SeccionFiltro d={d} hashtag={x.hashtag} />
+            <SeccionFiltro d={d} hashtag={x.hashtag ?? ""} />
             <SeccionFiesta x={x} />
-            <SeccionDudas d={d} x={x} />
+            {!!x.contactos?.length && <SeccionDudas d={d} x={x} />}
             <SeccionGracias d={d} x={x} />
           </>
         )}
@@ -394,7 +413,7 @@ export function Invitacion2({ d }: { d: Datos2 }) {
           <p className={`${caligrafia.className} mt-6 text-5xl text-burdeos`}>
             {d.nombre1} &amp; {d.nombre2}
           </p>
-          <p className="mt-3 text-[11px] tracking-[0.3em] text-cafe uppercase">{d.etiqueta ?? "Prueba 2 · Primera etapa"}</p>
+          {d.etiqueta && <p className="mt-3 text-[11px] tracking-[0.3em] text-cafe uppercase">{d.etiqueta}</p>}
           <a
             href="https://bodainolvidable.com"
             className="mt-8 inline-block text-[11px] tracking-wide text-cafe/70 underline-offset-4 hover:underline"

@@ -1,6 +1,8 @@
 // Datos de la prueba 2 (colección de ejemplo internacional).
 // Nombres reales de la pareja de prueba; lugares, horarios y números inventados.
 
+import type { PistaSello } from "../selloIniciales";
+
 export type Lugar2 = {
   tipo: string;
   nombre: string;
@@ -17,25 +19,27 @@ export type Persona = { rol: string; nombres: string; foto: string };
 export type Hotel = { nombre: string; detalle: string; distancia: string; foto: string; reservar: string; mapa: string };
 export type Pregunta = { pregunta: string; opciones: string[]; correcta: number; dato: string };
 
+/** Secciones de la invitación completa. Cada sección aparece solo si trae datos. */
 export type Extra = {
   /** Código del pase que va en el QR. */
   codigoPase: string;
-  musica: string;
-  carta: { saludo: string; parrafos: string[]; firma: string };
-  itinerario: { hora: string; titulo: string; detalle: string; icono: "anillos" | "copas" | "cena" | "baile" | "musica" | "bengalas" }[];
-  hoteles: Hotel[];
-  codigoHotel: string;
-  vestimenta: { codigo: string; detalle: string; imagen: string; colores: { nombre: string; hex: string }[]; reservado: string };
-  personas: Persona[];
-  galeria: string[];
+  /** Música de fondo; si falta, no hay reproductor. */
+  musica?: string;
+  carta?: { saludo: string; parrafos: string[]; firma: string };
+  itinerario?: { hora: string; titulo: string; detalle: string; icono: "anillos" | "copas" | "cena" | "baile" | "musica" | "bengalas" }[];
+  hoteles?: Hotel[];
+  codigoHotel?: string;
+  vestimenta?: { codigo: string; detalle: string; imagen: string; colores: { nombre: string; hex: string }[]; reservado: string };
+  personas?: Persona[];
+  galeria?: string[];
   trivia?: Pregunta[];
-  regalos: { texto: string; tiendas: { nombre: string; url: string }[]; banco: { etiqueta: string; valor: string }[] };
-  hashtag: string;
+  regalos?: { texto: string; tiendas: { nombre: string; url: string }[]; banco: { etiqueta: string; valor: string }[] };
+  hashtag?: string;
   // El video se ve en una plataforma externa (YouTube, Vimeo…), nunca alojado aquí, por derechos de autor.
-  video: { url: string; plataforma: string; poster: string };
-  playlist: string;
-  fiesta: string[];
-  contactos: { nombre: string; whatsapp: string }[];
+  video?: { url: string; plataforma: string; poster: string };
+  playlist?: string;
+  fiesta?: string[];
+  contactos?: { nombre: string; whatsapp: string }[];
   negocioWhatsapp: string;
 };
 
@@ -50,7 +54,10 @@ export type Datos2 = {
   fechaLarga: string;
   invitadoPorDefecto: string;
   personas: number;
-  mesa: number;
+  /** Número de mesa; si aún no está asignada se muestra «Por asignar». */
+  mesa?: number | string;
+  /** Código del invitado (?i=…): va en el QR y en la confirmación. */
+  codigoInvitado?: string;
   mensajePase: string;
   audioPase?: string;
   /** Texto bajo los nombres en el pie. */
@@ -64,6 +71,8 @@ export type Datos2 = {
     portadaInicio: string;
     portadaFin: string;
     fondo: string;
+    /** Posición del sello en cada cuadro, para escribir las iniciales de la pareja encima. */
+    pistaSello?: PistaSello;
   };
   lugares: Lugar2[];
 };
@@ -79,6 +88,7 @@ export const prueba2: Datos2 = {
   mes: "05",
   anio: "27",
   fechaLarga: "Domingo 23 de mayo de 2027",
+  etiqueta: "Prueba 2 · Primera etapa",
   invitadoPorDefecto: "Hermana Pia y Familia",
   personas: 2,
   mesa: 4,

@@ -58,11 +58,14 @@ export function PaseQR({ d, invitado }: { d: Datos2; invitado: string }) {
   const [estado] = useEstadoPase(d.slug);
 
   useEffect(() => {
-    const url = `${window.location.origin}/invitacion/${d.slug}?invitado=${encodeURIComponent(invitado)}&pase=${x.codigoPase}`;
+    // Con lista de invitados, el QR lleva el código personal; si no, el nombre del enlace.
+    const url = d.codigoInvitado
+      ? `${window.location.origin}/invitacion/${d.slug}?i=${encodeURIComponent(d.codigoInvitado)}`
+      : `${window.location.origin}/invitacion/${d.slug}?invitado=${encodeURIComponent(invitado)}&pase=${x.codigoPase}`;
     QRCode.toString(url, { type: "svg", margin: 0, color: { dark: "#5a1020", light: "#00000000" }, errorCorrectionLevel: "M" })
       .then(setSvg)
       .catch(() => {});
-  }, [d.slug, invitado, x.codigoPase]);
+  }, [d.slug, d.codigoInvitado, invitado, x.codigoPase]);
 
   const etiqueta = { pendiente: "Por confirmar", confirmado: "Confirmado", "no-asiste": "No asistirá" }[estado];
   const color = {
@@ -155,13 +158,13 @@ export function SeccionCarta({ d, x }: { d: Datos2; x: Extra }) {
 
       {fase === 2 && (
         <div className={`revelar mx-auto mt-10 max-w-[360px] rounded-[4px] bg-[#fffaf2] px-7 py-9 shadow-[0_18px_40px_rgba(90,59,40,.22)] ring-1 ring-dorado/30`}>
-          <p className="font-serif text-[17px] text-burdeos italic">{x.carta.saludo}</p>
-          {x.carta.parrafos.map((p, i) => (
+          <p className="font-serif text-[17px] text-burdeos italic">{x.carta!.saludo}</p>
+          {x.carta!.parrafos.map((p, i) => (
             <p key={i} className="mt-4 font-serif text-[16px] leading-relaxed text-cafe">
               {p}
             </p>
           ))}
-          <p className="mt-6 text-right font-serif text-[15px] text-cafe italic">{x.carta.firma},</p>
+          <p className="mt-6 text-right font-serif text-[15px] text-cafe italic">{x.carta!.firma},</p>
           <p className={`${caligrafia.className} mt-1 text-right text-4xl text-burdeos`}>
             {d.nombre1} &amp; {d.nombre2}
           </p>
@@ -173,7 +176,7 @@ export function SeccionCarta({ d, x }: { d: Datos2; x: Extra }) {
 
 /* ---------- itinerario ---------- */
 
-function Icono({ tipo }: { tipo: Extra["itinerario"][number]["icono"] }) {
+function Icono({ tipo }: { tipo: NonNullable<Extra["itinerario"]>[number]["icono"] }) {
   const p = { fill: "none", stroke: "currentColor", strokeWidth: 1.4, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
   return (
     <svg viewBox="0 0 32 32" className="h-6 w-6" aria-hidden="true">
@@ -221,7 +224,7 @@ export function SeccionItinerario({ x }: { x: Extra }) {
       <Titulo antetitulo="El gran día" titulo="Itinerario" />
       <div className="relative mx-auto mt-10 max-w-[340px]">
         <div className="absolute top-2 bottom-2 left-[27px] w-px bg-gradient-to-b from-dorado/0 via-dorado/70 to-dorado/0" />
-        {x.itinerario.map((p, i) => (
+        {x.itinerario!.map((p, i) => (
           <Aparece key={p.hora} retraso={i * 120}>
             <div className="relative flex items-center gap-5 py-3">
               <div className="relative z-10 flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[#fbf7f0] text-burdeos shadow-[0_6px_16px_rgba(90,59,40,.18)] ring-1 ring-dorado/50">
@@ -248,7 +251,7 @@ export function SeccionHoteles({ x }: { x: Extra }) {
     <section className="px-6 py-16">
       <Titulo antetitulo="Si vienes de lejos" titulo="Dónde quedarse" />
       <div className="mt-10 space-y-7">
-        {x.hoteles.map((h, i) => (
+        {x.hoteles!.map((h, i) => (
           <Aparece key={h.nombre} retraso={i * 150}>
             <article className={`overflow-hidden ${tarjeta}`}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -270,13 +273,14 @@ export function SeccionHoteles({ x }: { x: Extra }) {
           </Aparece>
         ))}
       </div>
+      {x.codigoHotel && (
       <Aparece>
         <div className="mx-auto mt-8 max-w-[340px] rounded-2xl border border-dashed border-dorado/70 bg-white/50 px-5 py-4 text-center">
           <p className="text-[12px] text-cafe">Mencionen nuestro código para una tarifa especial</p>
           <button
             type="button"
             onClick={() => {
-              navigator.clipboard?.writeText(x.codigoHotel).catch(() => {});
+              navigator.clipboard?.writeText(x.codigoHotel ?? "").catch(() => {});
               setCopiado(true);
               setTimeout(() => setCopiado(false), 1800);
             }}
@@ -287,6 +291,7 @@ export function SeccionHoteles({ x }: { x: Extra }) {
           <p className="h-4 text-[10px] tracking-[0.2em] text-dorado uppercase">{copiado ? "¡Copiado!" : "Toca para copiar"}</p>
         </div>
       </Aparece>
+      )}
     </section>
   );
 }
@@ -294,7 +299,7 @@ export function SeccionHoteles({ x }: { x: Extra }) {
 /* ---------- vestimenta ---------- */
 
 export function SeccionVestimenta({ x }: { x: Extra }) {
-  const v = x.vestimenta;
+  const v = x.vestimenta!;
   return (
     <section className="px-6 py-16">
       <Titulo antetitulo="Código de vestimenta" titulo={v.codigo} />
@@ -328,7 +333,7 @@ export function SeccionPersonas({ x }: { x: Extra }) {
     <section className="px-5 py-16">
       <Titulo antetitulo="Quienes nos acompañan" titulo="Nuestras personas" />
       <div className={`mt-10 grid grid-cols-3 gap-2 px-3 pt-6 pb-5 ${tarjeta}`}>
-        {x.personas.map((p, i) => (
+        {x.personas!.map((p, i) => (
           <Aparece key={p.rol} retraso={i * 150} className="text-center">
             <div className="mx-auto aspect-square w-full max-w-[96px] rounded-full bg-[conic-gradient(from_200deg,#f6e3a8,#c9a24a,#fff4cf,#b98a2c,#f6e3a8)] p-[3px] shadow-[0_8px_20px_rgba(90,59,40,.25)]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -406,15 +411,15 @@ function useVisor(fotos: string[]) {
 }
 
 export function SeccionGaleria({ x }: { x: Extra }) {
-  const { abrir, visor } = useVisor(x.galeria);
+  const { abrir, visor } = useVisor(x.galeria!);
   return (
     <section className="py-16">
       <div className="px-6">
         <Titulo antetitulo="Nuestra historia" titulo="Momentos juntos" />
       </div>
       <Aparece retraso={150}>
-        <div className="mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto px-[11%] pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          {x.galeria.map((f, i) => (
+        <div className="mt-10 flex snap-x snap-mandatory items-center gap-4 overflow-x-auto px-[11%] pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {x.galeria!.map((f, i) => (
             <button
               key={f}
               type="button"
@@ -424,7 +429,7 @@ export function SeccionGaleria({ x }: { x: Extra }) {
               }`}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={f} alt={`Foto ${i + 1} de la pareja`} loading="lazy" className="aspect-[3/4] w-full rounded-[12px] object-cover" />
+              <img src={f} alt={`Foto ${i + 1} de la pareja`} loading="lazy" className="h-auto max-h-[460px] w-full rounded-[12px] object-cover" />
             </button>
           ))}
         </div>
@@ -530,7 +535,7 @@ export function SeccionTrivia({ x }: { x: Extra }) {
 export function SeccionRegalos({ x }: { x: Extra }) {
   const [verBanco, setVerBanco] = useState(false);
   const [copiado, setCopiado] = useState(false);
-  const texto = x.regalos.banco.map((b) => `${b.etiqueta}: ${b.valor}`).join("\n");
+  const texto = x.regalos!.banco.map((b) => `${b.etiqueta}: ${b.valor}`).join("\n");
   return (
     <section className="px-6 py-16">
       <Titulo antetitulo="Mesa de regalos" titulo="Un detalle para nosotros" />
@@ -545,9 +550,9 @@ export function SeccionRegalos({ x }: { x: Extra }) {
               strokeLinejoin="round"
             />
           </svg>
-          <p className="mt-4 font-serif text-[16px] leading-relaxed text-cafe">{x.regalos.texto}</p>
+          <p className="mt-4 font-serif text-[16px] leading-relaxed text-cafe">{x.regalos!.texto}</p>
           <div className="mt-6 space-y-2.5">
-            {x.regalos.tiendas.map((t) => (
+            {x.regalos!.tiendas.map((t) => (
               <a key={t.nombre} href={t.url} target="_blank" rel="noopener noreferrer" className={`${btn2} w-full`}>
                 {t.nombre}
               </a>
@@ -559,7 +564,7 @@ export function SeccionRegalos({ x }: { x: Extra }) {
           <div className={`grid transition-all duration-500 ${verBanco ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}>
             <div className="overflow-hidden">
               <dl className="mt-5 space-y-1.5 rounded-xl bg-white/70 px-4 py-4 text-left text-[14px] ring-1 ring-dorado/30">
-                {x.regalos.banco.map((b) => (
+                {x.regalos!.banco.map((b) => (
                   <div key={b.etiqueta} className="flex justify-between gap-3">
                     <dt className="text-cafe/70">{b.etiqueta}</dt>
                     <dd className="text-right font-medium text-cafe">{b.valor}</dd>
@@ -588,12 +593,12 @@ export function SeccionRegalos({ x }: { x: Extra }) {
 /* ---------- hashtag ---------- */
 
 export function SeccionHashtag({ x }: { x: Extra }) {
-  const etiqueta = x.hashtag.replace("#", "").toLowerCase();
+  const etiqueta = x.hashtag!.replace("#", "").toLowerCase();
   return (
     <section className="px-6 py-16 text-center">
       <Titulo antetitulo="Compartan sus fotos" titulo="Nuestro hashtag" />
       <Aparece retraso={150}>
-        <p className="oro-brillante mt-8 font-serif text-[30px] font-medium tracking-wide">{x.hashtag}</p>
+        <p className="oro-brillante mt-8 font-serif text-[30px] font-medium tracking-wide">{x.hashtag!}</p>
         <p className="mx-auto mt-3 max-w-[300px] text-[14px] text-cafe/85">
           Usen nuestro hashtag en sus publicaciones para que podamos revivir el día a través de sus ojos.
         </p>
@@ -618,20 +623,20 @@ export function SeccionHashtag({ x }: { x: Extra }) {
 /* ---------- video de los novios ---------- */
 
 export function SeccionVideo({ x }: { x: Extra }) {
-  const esYouTube = /youtube|youtu\.be/i.test(x.video.url);
+  const esYouTube = /youtube|youtu\.be/i.test(x.video!.url);
   return (
     <section className="px-5 py-16">
       <Titulo antetitulo="Un pequeño adelanto" titulo="Nuestro video" />
       <Aparece retraso={150}>
         <a
-          href={x.video.url}
+          href={x.video!.url}
           target="_blank"
           rel="noopener noreferrer"
-          aria-label={`Ver nuestro video en ${x.video.plataforma}`}
+          aria-label={`Ver nuestro video en ${x.video!.plataforma}`}
           className="group relative mx-auto mt-10 block overflow-hidden rounded-[18px] bg-black shadow-[0_16px_40px_rgba(90,59,40,.3)] ring-1 ring-dorado/40"
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={x.video.poster} alt="" className="aspect-video w-full object-cover transition-transform duration-700 group-hover:scale-105" />
+          <img src={x.video!.poster} alt="" className="aspect-video w-full object-cover transition-transform duration-700 group-hover:scale-105" />
           <span className="absolute inset-0 bg-black/25" />
           <span className="absolute left-1/2 top-1/2 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 shadow-lg transition-transform group-hover:scale-110">
             <svg viewBox="0 0 24 24" className="ml-1 h-7 w-7 text-burdeos" fill="currentColor" aria-hidden="true">
@@ -642,7 +647,7 @@ export function SeccionVideo({ x }: { x: Extra }) {
       </Aparece>
       <Aparece retraso={250}>
         <div className="mt-6 text-center">
-          <a href={x.video.url} target="_blank" rel="noopener noreferrer" className={btn}>
+          <a href={x.video!.url} target="_blank" rel="noopener noreferrer" className={btn}>
             {esYouTube ? (
               <svg viewBox="0 0 24 24" className="h-4 w-4" fill="currentColor" aria-hidden="true">
                 <path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.7 15V9l5.8 3-5.8 3z" />
@@ -652,7 +657,7 @@ export function SeccionVideo({ x }: { x: Extra }) {
                 <path d="M8 5v14l11-7z" />
               </svg>
             )}
-            Ver en {x.video.plataforma}
+            Ver en {x.video!.plataforma}
           </a>
         </div>
       </Aparece>
@@ -840,7 +845,7 @@ export function SeccionConfirmar({ d, invitado }: { d: Datos2; invitado: string 
 
 export function SeccionFiesta({ x }: { x: Extra }) {
   const [propias, setPropias] = useState<string[]>([]);
-  const fotos = [...propias, ...x.fiesta];
+  const fotos = [...propias, ...(x.fiesta ?? [])];
   const { abrir, visor } = useVisor(fotos);
   return (
     <section className="px-5 py-16">
@@ -906,7 +911,7 @@ export function SeccionDudas({ d, x }: { d: Datos2; x: Extra }) {
       <Aparece retraso={150}>
         <p className="mx-auto mt-6 max-w-[300px] text-[14px] text-cafe/85">Escríbenos directamente y te responderemos lo antes posible.</p>
         <div className="mt-6 flex flex-col items-center gap-3">
-          {x.contactos.map((c) => (
+          {x.contactos!.map((c) => (
             <a
               key={c.nombre}
               href={`https://wa.me/${c.whatsapp}?text=${encodeURIComponent(`Hola ${c.nombre}, tengo una duda sobre la boda de ${d.nombre1} y ${d.nombre2}.`)}`}
@@ -931,8 +936,14 @@ export function SeccionGracias({ d, x }: { d: Datos2; x: Extra }) {
     <section className="px-6 pt-16 pb-10 text-center">
       <Aparece>
         <div className="mx-auto h-40 w-40 rounded-full bg-[conic-gradient(from_200deg,#f6e3a8,#c9a24a,#fff4cf,#b98a2c,#f6e3a8)] p-[3px] shadow-[0_12px_30px_rgba(90,59,40,.3)]">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={x.galeria[0]} alt={`${d.nombre1} y ${d.nombre2}`} loading="lazy" className="h-full w-full rounded-full object-cover ring-2 ring-marfil" />
+          {x.galeria?.[0] ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={x.galeria![0]} alt={`${d.nombre1} y ${d.nombre2}`} loading="lazy" className="h-full w-full rounded-full object-cover ring-2 ring-marfil" />
+          ) : (
+            <span className={`${caligrafia.className} flex h-full w-full items-center justify-center rounded-full bg-marfil text-6xl text-burdeos`}>
+              {d.nombre1[0]}&amp;{d.nombre2[0]}
+            </span>
+          )}
         </div>
         <p className={`${caligrafia.className} mt-6 text-7xl text-burdeos`}>¡Gracias!</p>
         <p className="mx-auto mt-3 max-w-[300px] font-serif text-[17px] leading-relaxed text-cafe">

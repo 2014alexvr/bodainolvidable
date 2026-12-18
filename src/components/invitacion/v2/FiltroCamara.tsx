@@ -64,11 +64,19 @@ function dibujarMarco(ctx: CanvasRenderingContext2D, w: number, h: number, d: Da
   ctx.shadowColor = "rgba(40,10,5,.6)";
   ctx.shadowBlur = 2 * u;
   ctx.fillStyle = oro;
-  ctx.font = `${13 * u}px ${fuente}`;
-  ctx.fillText(`${d.nombre1} & ${d.nombre2}`, w / 2, h - 15 * u);
+  // Los nombres se achican si son largos, para que quepan dentro del marco.
+  const nombres = `${d.nombre1} & ${d.nombre2}`;
+  let talla = 13 * u;
+  ctx.font = `${talla}px ${fuente}`;
+  const ancho = ctx.measureText(nombres).width;
+  if (ancho > w - 16 * u) {
+    talla *= (w - 16 * u) / ancho;
+    ctx.font = `${talla}px ${fuente}`;
+  }
+  ctx.fillText(nombres, w / 2, h - 15 * u);
   ctx.font = `500 ${3.2 * u}px Georgia, serif`;
   ctx.fillStyle = "#f6efe4";
-  ctx.fillText(`${d.dia} · ${d.mes} · 20${d.anio}   ${hashtag}`, w / 2, h - 8.5 * u);
+  ctx.fillText(`${d.dia} · ${d.mes} · 20${d.anio}${hashtag ? `   ${hashtag}` : ""}`, w / 2, h - 8.5 * u);
   ctx.restore();
 }
 
@@ -167,7 +175,7 @@ export function SeccionFiltro({ d, hashtag }: { d: Datos2; hashtag: string }) {
   const compartir = async () => {
     try {
       const blob = await (await fetch(foto)).blob();
-      const archivo = new File([blob], "boda-ximena-alex.jpg", { type: "image/jpeg" });
+      const archivo = new File([blob], `boda-${d.slug}.jpg`, { type: "image/jpeg" });
       if (navigator.canShare?.({ files: [archivo] })) {
         await navigator.share({ files: [archivo], title: `${d.nombre1} & ${d.nombre2}` });
         return;
@@ -177,7 +185,7 @@ export function SeccionFiltro({ d, hashtag }: { d: Datos2; hashtag: string }) {
     }
     const a = document.createElement("a");
     a.href = foto;
-    a.download = "boda-ximena-alex.jpg";
+    a.download = `boda-${d.slug}.jpg`;
     a.click();
   };
 

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { dibujarIniciales, type PistaSello } from "./selloIniciales";
 
 /**
  * Apertura cinematográfica por secuencia de cuadros (no es un <video>).
@@ -29,6 +30,8 @@ type Props = {
   /** se llama en el instante del toque (sirve para habilitar video/audio en iPhone) */
   onToque?: () => void;
   children?: React.ReactNode; // lo que aparece sobre el último cuadro
+  /** Iniciales de la pareja sobre el sello (tapa las letras de ejemplo del video). */
+  sello?: { pista: PistaSello; iniciales: [string, string] };
 };
 
 const nombre = (i: number) => `f${String(i + 1).padStart(3, "0")}.webp`;
@@ -47,7 +50,13 @@ function intensidad(curva: [number, number][], p: number) {
   return curva[curva.length - 1][1];
 }
 
-export function AperturaCuadros({ carpeta, cuadros, fps = 24, luz, zona, pista, onFin, onToque, children }: Props) {
+export function AperturaCuadros({ carpeta, cuadros, fps = 24, luz, zona, pista, onFin, onToque, children, sello }: Props) {
+  // En una ref para que dibujar() no cambie en cada render (evita recargar los cuadros).
+  const selloRef = useRef(sello);
+  const actual = useRef(0);
+  useEffect(() => {
+    selloRef.current = sello;
+  }, [sello]);
   const lienzo = useRef<HTMLCanvasElement>(null);
   const brillo = useRef<HTMLCanvasElement>(null);
   const imgs = useRef<HTMLImageElement[]>([]);
@@ -66,8 +75,22 @@ export function AperturaCuadros({ carpeta, cuadros, fps = 24, luz, zona, pista, 
     const s = Math.max(c.width / img.naturalWidth, c.height / img.naturalHeight);
     const w = img.naturalWidth * s;
     const h = img.naturalHeight * s;
-    ctx.drawImage(img, (c.width - w) / 2, (c.height - h) / 2, w, h);
+    actual.current = i;
+    const caja = { x: (c.width - w) / 2, y: (c.height - h) / 2, w, h };
+    ctx.drawImage(img, caja.x, caja.y, w, h);
+    const se = selloRef.current;
+    if (se) {
+      const fuente =
+        getComputedStyle(document.body).getPropertyValue("--font-cormorant").trim() || "Georgia, serif";
+      dibujarIniciales(ctx, i, caja, se.pista, se.iniciales, fuente);
+    }
   }, []);
+
+  // Cuando termina de cargar la tipografía, se vuelve a dibujar el primer cuadro con las iniciales definitivas.
+  useEffect(() => {
+    if (!sello) return;
+    document.fonts?.ready.then(() => dibujar(actual.current));
+  }, [sello, dibujar]);
 
   // Capa de luz dorada: halo, rayos y destellos, con mezcla aditiva.
   const dibujarLuz = useCallback(
