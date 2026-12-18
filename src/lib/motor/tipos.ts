@@ -21,7 +21,7 @@ export type Coleccion = {
     pistaSello?: PistaSello;
     tipoSello?: TipoSello;
     zonaSello?: { cx: number; cy: number; r: number };
-    presentacion?: { tipo: "luna" | "marco"; fondo: string };
+    presentacion?: { tipo: "luna" | "marco" | "portal"; fondo: string; video?: string };
   };
   /** Canción de la biblioteca propia (Suno) que suena por defecto. */
   musica?: string;

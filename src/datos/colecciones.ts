@@ -57,4 +57,23 @@ export const colecciones: Record<string, Coleccion> = {
     },
     musica: "/coleccion-prueba/prueba-3/audio/musica.m4a",
   },
+  burdeo: {
+    id: "burdeo",
+    nombre: "Burdeo",
+    medios: {
+      sobre: "/coleccion-prueba/burdeo/sobre",
+      cuadrosSobre: 193,
+      portadaVideo: `${P2}/cisnes.mp4`,
+      portadaInicio: `${P2}/img/portada-inicio.webp`,
+      portadaFin: `${P2}/img/portada-fin.webp`,
+      fondo: "/coleccion-prueba/prueba-3/img/fondo-espejo.webp",
+      zonaSello: { cx: 0.5, cy: 0.5, r: 0.18 },
+      presentacion: {
+        tipo: "portal",
+        fondo: "/coleccion-prueba/burdeo/img/portal.webp",
+        video: "/coleccion-prueba/burdeo/portal.mp4",
+      },
+    },
+    musica: "/coleccion-prueba/prueba-3/audio/musica.m4a",
+  },
 };

@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AperturaCuadros } from "../AperturaCuadros";
 import { CuentaRegresiva } from "../CuentaRegresiva";
 import { RascaNumero } from "./RascaNumero";
-import { PresentacionLuna, PresentacionMarco } from "./Presentaciones";
+import { PresentacionLuna, PresentacionMarco, PresentacionPortal } from "./Presentaciones";
 import type { Datos2, Lugar2 } from "./datos";
 import { Aparece, Ornamento, Titulo, caligrafia } from "./comunes";
 import {
@@ -382,6 +382,13 @@ export function Invitacion2({ d }: { d: Datos2 }) {
           />
           {d.medios.presentacion?.tipo === "luna" ? (
             <PresentacionLuna d={d} activa={abierta} fondo={d.medios.presentacion.fondo} />
+          ) : d.medios.presentacion?.tipo === "portal" ? (
+            <PresentacionPortal
+              d={d}
+              activa={abierta}
+              fondo={d.medios.presentacion.fondo}
+              video={d.medios.presentacion.video}
+            />
           ) : d.medios.presentacion?.tipo === "marco" ? (
             <PresentacionMarco d={d} activa={abierta} fondo={d.medios.presentacion.fondo} />
           ) : (

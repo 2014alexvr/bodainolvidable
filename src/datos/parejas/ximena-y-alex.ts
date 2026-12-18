@@ -43,3 +43,4 @@ const base: Omit<Pareja, "slug" | "coleccion" | "etiqueta"> = {
 
 export const prueba6: Pareja = { ...base, slug: "prueba-6", coleccion: "medianoche", etiqueta: "Prueba 6 · Colección Medianoche" };
 export const prueba7: Pareja = { ...base, slug: "prueba-7", coleccion: "nacar", etiqueta: "Prueba 7 · Colección Nácar" };
+export const prueba8: Pareja = { ...base, slug: "prueba-8", coleccion: "burdeo", etiqueta: "Prueba 8 · Colección Burdeo" };

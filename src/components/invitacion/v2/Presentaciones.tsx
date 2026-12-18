@@ -8,6 +8,7 @@ import type { Datos2 } from "./datos";
  * Primeras pantallas («presentaciones») de las colecciones nuevas, después de abrir el sobre.
  * - Luna (Medianoche): una luna cubierta de polvo de estrellas que el invitado despeja con el dedo.
  * - Marco (Nácar): la tarjeta con marco en relieve; los nombres se encienden y caen pétalos.
+ * - Portal (Burdeo): arco estilo Taj Mahal; los novios caminan hacia la catedral y los nombres brillan arriba.
  */
 
 export function tamanoNombres(n1: string, n2: string, max = 17, ancho = 52) {
@@ -312,6 +313,60 @@ export function PresentacionMarco({ d, activa, fondo }: { d: Datos2; activa: boo
           </div>
           <canvas ref={lienzo} className="pointer-events-none absolute inset-0 h-full w-full" />
           <Desliza visible={listo} />
+        </>
+      )}
+    </div>
+  );
+}
+
+/* ================= Burdeo: portal con los novios caminando a la catedral ================= */
+
+export function PresentacionPortal({ d, activa, fondo, video }: { d: Datos2; activa: boolean; fondo: string; video?: string }) {
+  const ref = useRef<HTMLVideoElement>(null);
+  const [listo, setListo] = useState(false);
+
+  useEffect(() => {
+    if (!activa) return;
+    ref.current?.play().catch(() => {});
+    const t = setTimeout(() => setListo(true), 4200);
+    return () => clearTimeout(t);
+  }, [activa]);
+
+  const t = Math.min(11, 78 / ((d.nombre1.length + d.nombre2.length + 3) * 0.42));
+  return (
+    <div
+      className={`absolute inset-0 transition-opacity duration-700 ${activa ? "opacity-100" : "pointer-events-none opacity-0"}`}
+    >
+      {video ? (
+        // El video empieza en el mismo cuadro con que termina la apertura del sobre y se queda en el último.
+        <video
+          ref={ref}
+          src={video}
+          poster={fondo}
+          muted
+          playsInline
+          preload="auto"
+          className="absolute inset-0 h-full w-full object-cover"
+        />
+      ) : (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={fondo} alt="" className="absolute inset-0 h-full w-full object-cover" />
+      )}
+      {activa && (
+        <>
+          {/* nombres en el panel de terciopelo sobre el arco */}
+          <div className="absolute top-[3.2%] left-1/2 flex h-[15%] w-[80%] -translate-x-1/2 flex-col items-center justify-center text-center">
+            <p className="revelar text-[2.5cqw] font-medium tracking-[0.5em] text-[#e9cf94] uppercase">Nuestra boda</p>
+            <p
+              className={`${caligrafia.className} revelar mt-[1cqw] leading-[1.15] whitespace-nowrap [animation-delay:.7s] [text-shadow:0_2px_10px_rgba(0,0,0,.45)]`}
+              style={{ fontSize: `${t}cqw` }}
+            >
+              <span className="oro-brillante">
+                {d.nombre1} &amp; {d.nombre2}
+              </span>
+            </p>
+          </div>
+          <Desliza visible={listo} claro />
         </>
       )}
     </div>
