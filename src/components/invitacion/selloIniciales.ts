@@ -8,8 +8,18 @@
  * Así un mismo video de colección sirve para cualquier pareja.
  */
 
-/** Por cuadro: [centroX, centroY, radioX, radioY] en fracción del cuadro, o null si el sello ya no se ve. */
-export type PistaSello = ([number, number, number, number] | null)[];
+/**
+ * Por cuadro: [centroX, centroY, radioX, radioY] en fracción del cuadro (y opcionalmente la opacidad 0–1),
+ * o null si el sello ya no se ve.
+ */
+export type PistaSello = ([number, number, number, number] | [number, number, number, number, number] | null)[];
+
+/**
+ * Cómo es el sello del video:
+ * - "letras": trae letras de ejemplo que hay que tapar con cera (colección Buganvilla).
+ * - "liso": viene en blanco; solo se graban las iniciales en el centro (colecciones nuevas).
+ */
+export type TipoSello = "letras" | "liso";
 
 export type Caja = { x: number; y: number; w: number; h: number };
 
@@ -52,9 +62,11 @@ export function dibujarIniciales(
   pista: PistaSello,
   iniciales: [string, string],
   fuente: string,
+  tipo: TipoSello = "letras",
 ) {
   const p = pista[cuadro];
   if (!p) return;
+  if (tipo === "liso") return grabarIniciales(ctx, p, caja, iniciales, fuente);
   const sx = caja.x + p[0] * caja.w;
   const sy = caja.y + p[1] * caja.h;
   const rx = p[2] * caja.w;
@@ -153,5 +165,44 @@ export function dibujarIniciales(
   pinta("&", x, talla * amp);
   x += m.wy + m.esp;
   pinta(b, x, talla);
+  ctx.restore();
+}
+
+/** Iniciales grabadas (hundidas) en el centro de un sello liso de cera dorada. */
+function grabarIniciales(
+  ctx: CanvasRenderingContext2D,
+  p: NonNullable<PistaSello[number]>,
+  caja: Caja,
+  iniciales: [string, string],
+  fuente: string,
+) {
+  const alfa = p[4] ?? 1;
+  if (alfa <= 0.02) return;
+  const cx = caja.x + p[0] * caja.w;
+  const cy = caja.y + p[1] * caja.h;
+  const rx = p[2] * caja.w;
+  const ry = p[3] * caja.h;
+  const texto = `${iniciales[0].toLocaleUpperCase("es")}&${iniciales[1].toLocaleUpperCase("es")}`;
+  let talla = Math.min(rx, ry) * 0.62;
+  ctx.font = `italic 600 ${talla}px ${fuente}`;
+  const ancho = ctx.measureText(texto).width;
+  if (ancho > rx * 1.35) {
+    talla *= (rx * 1.35) / ancho;
+    ctx.font = `italic 600 ${talla}px ${fuente}`;
+  }
+  ctx.save();
+  ctx.globalAlpha = alfa;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  // Escala vertical si el sello se ve achatado por la perspectiva.
+  ctx.translate(cx, cy);
+  ctx.scale(1, Math.min(1, ry / rx));
+  // Grabado: borde claro abajo, sombra arriba y fondo bronce.
+  ctx.fillStyle = "rgba(255,245,215,.55)";
+  ctx.fillText(texto, 0, talla * 0.03);
+  ctx.fillStyle = "rgba(60,38,8,.55)";
+  ctx.fillText(texto, 0, -talla * 0.025);
+  ctx.fillStyle = "#8a6526";
+  ctx.fillText(texto, 0, 0);
   ctx.restore();
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { dibujarIniciales, type PistaSello } from "./selloIniciales";
+import { dibujarIniciales, type PistaSello, type TipoSello } from "./selloIniciales";
 
 /**
  * Apertura cinematográfica por secuencia de cuadros (no es un <video>).
@@ -31,7 +31,7 @@ type Props = {
   onToque?: () => void;
   children?: React.ReactNode; // lo que aparece sobre el último cuadro
   /** Iniciales de la pareja sobre el sello (tapa las letras de ejemplo del video). */
-  sello?: { pista: PistaSello; iniciales: [string, string] };
+  sello?: { pista: PistaSello; iniciales: [string, string]; tipo?: TipoSello };
 };
 
 const nombre = (i: number) => `f${String(i + 1).padStart(3, "0")}.webp`;
@@ -82,7 +82,7 @@ export function AperturaCuadros({ carpeta, cuadros, fps = 24, luz, zona, pista, 
     if (se) {
       const fuente =
         getComputedStyle(document.body).getPropertyValue("--font-cormorant").trim() || "Georgia, serif";
-      dibujarIniciales(ctx, i, caja, se.pista, se.iniciales, fuente);
+      dibujarIniciales(ctx, i, caja, se.pista, se.iniciales, fuente, se.tipo);
     }
   }, []);
 

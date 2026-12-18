@@ -1,7 +1,7 @@
 // Datos de la prueba 2 (colección de ejemplo internacional).
 // Nombres reales de la pareja de prueba; lugares, horarios y números inventados.
 
-import type { PistaSello } from "../selloIniciales";
+import type { PistaSello, TipoSello } from "../selloIniciales";
 
 export type Lugar2 = {
   tipo: string;
@@ -73,6 +73,11 @@ export type Datos2 = {
     fondo: string;
     /** Posición del sello en cada cuadro, para escribir las iniciales de la pareja encima. */
     pistaSello?: PistaSello;
+    tipoSello?: TipoSello;
+    /** Zona que se toca para abrir (el sello), en fracción del cuadro. */
+    zonaSello?: { cx: number; cy: number; r: number };
+    /** Primera pantalla después del sobre. Sin dato: la portada con video (cisnes). */
+    presentacion?: { tipo: "luna" | "marco"; fondo: string };
   };
   lugares: Lugar2[];
 };

@@ -2,7 +2,7 @@
 // Una pareja nueva solo necesita un archivo de datos; no se toca el código de la invitación.
 
 import type { Extra, Hotel, Persona, Pregunta } from "@/components/invitacion/v2/datos";
-import type { PistaSello } from "@/components/invitacion/selloIniciales";
+import type { PistaSello, TipoSello } from "@/components/invitacion/selloIniciales";
 
 /** Diseño compartido por todas las parejas de una colección y color. */
 export type Coleccion = {
@@ -19,6 +19,9 @@ export type Coleccion = {
     fondo: string;
     /** Posición del sello en cada cuadro (las letras del video se tapan y se escriben las de la pareja). */
     pistaSello?: PistaSello;
+    tipoSello?: TipoSello;
+    zonaSello?: { cx: number; cy: number; r: number };
+    presentacion?: { tipo: "luna" | "marco"; fondo: string };
   };
   /** Canción de la biblioteca propia (Suno) que suena por defecto. */
   musica?: string;

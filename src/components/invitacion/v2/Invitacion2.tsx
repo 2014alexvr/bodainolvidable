@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AperturaCuadros } from "../AperturaCuadros";
 import { CuentaRegresiva } from "../CuentaRegresiva";
 import { RascaNumero } from "./RascaNumero";
+import { PresentacionLuna, PresentacionMarco } from "./Presentaciones";
 import type { Datos2, Lugar2 } from "./datos";
 import { Aparece, Ornamento, Titulo, caligrafia } from "./comunes";
 import {
@@ -317,9 +318,13 @@ export function Invitacion2({ d }: { d: Datos2 }) {
   const sello = useMemo(
     () =>
       d.medios.pistaSello
-        ? { pista: d.medios.pistaSello, iniciales: [d.nombre1[0], d.nombre2[0]] as [string, string] }
+        ? {
+            pista: d.medios.pistaSello,
+            iniciales: [d.nombre1[0], d.nombre2[0]] as [string, string],
+            tipo: d.medios.tipoSello,
+          }
         : undefined,
-    [d.medios.pistaSello, d.nombre1, d.nombre2],
+    [d.medios.pistaSello, d.medios.tipoSello, d.nombre1, d.nombre2],
   );
 
   useEffect(() => {
@@ -332,8 +337,8 @@ export function Invitacion2({ d }: { d: Datos2 }) {
   // En el toque del sello se "desbloquea" el video (iPhone exige un gesto del usuario).
   const desbloquear = useCallback(() => {
     const v = video.current;
-    if (!v) return;
-    v.play()
+    // (las colecciones con presentación propia no tienen video de portada)
+    v?.play()
       .then(() => {
         v.pause();
         v.currentTime = 0;
@@ -357,7 +362,7 @@ export function Invitacion2({ d }: { d: Datos2 }) {
             carpeta={d.medios.sobre}
             cuadros={d.medios.cuadrosSobre}
             fps={24}
-            zona={{ cx: 0.47, cy: 0.5, r: 0.17 }}
+            zona={d.medios.zonaSello ?? { cx: 0.47, cy: 0.5, r: 0.17 }}
             luz={{
               cx: 0.5,
               cy: 0.52,
@@ -375,7 +380,13 @@ export function Invitacion2({ d }: { d: Datos2 }) {
             onFin={() => setAbierta(true)}
             sello={sello}
           />
-          <Portada d={d} activa={abierta} video={video} />
+          {d.medios.presentacion?.tipo === "luna" ? (
+            <PresentacionLuna d={d} activa={abierta} fondo={d.medios.presentacion.fondo} />
+          ) : d.medios.presentacion?.tipo === "marco" ? (
+            <PresentacionMarco d={d} activa={abierta} fondo={d.medios.presentacion.fondo} />
+          ) : (
+            <Portada d={d} activa={abierta} video={video} />
+          )}
         </div>
       </div>
 
