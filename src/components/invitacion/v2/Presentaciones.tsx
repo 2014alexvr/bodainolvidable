@@ -202,7 +202,6 @@ export function PresentacionLuna({ d, activa, fondo }: { d: Datos2; activa: bool
               <p className="mt-[2cqw] font-serif text-[3.6cqw] leading-snug text-marfil italic">
                 el comienzo de nuestro para siempre
               </p>
-              <p className="mt-[3cqw] font-serif text-[4.3cqw] leading-tight text-[#f6e3a8]">{d.fechaLarga}</p>
               {lugar && <p className="mt-[2cqw] text-[2.6cqw] tracking-[0.2em] text-marfil/85 uppercase">{lugar.nombre}</p>}
             </div>
             <canvas ref={lienzo} className="absolute inset-0 h-full w-full touch-none" aria-label="Polvo de estrellas: desliza el dedo para despejarlo" />
@@ -302,7 +301,9 @@ export function PresentacionMarco({ d, activa, fondo }: { d: Datos2; activa: boo
               <Nombres d={d} color="text-[#b8925a]" max={13} ancho={44} />
             </div>
             <div className="revelar mx-auto mt-[4cqw] h-px w-[40%] bg-[linear-gradient(90deg,transparent,#c9a46a,transparent)] [animation-delay:2.2s]" />
-            <p className="revelar mt-[3cqw] font-serif text-[4.2cqw] text-[#7d5d48] italic [animation-delay:2.6s]">{d.fechaLarga}</p>
+            <p className="revelar mt-[3cqw] font-serif text-[4.2cqw] leading-snug text-balance text-[#7d5d48] italic [animation-delay:2.6s]">
+              Los invitamos a celebrar nuestro amor
+            </p>
             {d.lugares[0] && (
               <p className="revelar mt-[1.5cqw] text-[2.4cqw] tracking-[0.25em] text-[#9c7a5b] uppercase [animation-delay:3s]">
                 {d.lugares[0].nombre}
