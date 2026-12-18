@@ -31,7 +31,8 @@ export type Extra = {
   trivia?: Pregunta[];
   regalos: { texto: string; tiendas: { nombre: string; url: string }[]; banco: { etiqueta: string; valor: string }[] };
   hashtag: string;
-  video: { src: string; poster: string };
+  // El video se ve en una plataforma externa (YouTube, Vimeo…), nunca alojado aquí, por derechos de autor.
+  video: { url: string; plataforma: string; poster: string };
   playlist: string;
   fiesta: string[];
   contactos: { nombre: string; whatsapp: string }[];
@@ -221,7 +222,11 @@ export const prueba3: Datos2 = {
       ],
     },
     hashtag: "#XimenaYAlex2027",
-    video: { src: `${M3}/video/pareja.mp4`, poster: img("video-poster") },
+    video: {
+      url: "https://www.youtube.com/results?search_query=video+boda+Ximena+y+Alex",
+      plataforma: "YouTube",
+      poster: img("video-poster"),
+    },
     playlist: "https://open.spotify.com/search/boda%20rom%C3%A1ntica",
     fiesta: ["f1", "f2", "f3", "f4"].map(img),
     contactos: [
@@ -237,4 +242,11 @@ export const prueba4: Datos2 = {
   ...prueba3,
   slug: "prueba-4",
   etiqueta: "Prueba 4 · Invitación completa",
+};
+
+// Prueba 5: el video de los novios pasa a ser un enlace externo (YouTube).
+export const prueba5: Datos2 = {
+  ...prueba4,
+  slug: "prueba-5",
+  etiqueta: "Prueba 5 · Invitación completa",
 };

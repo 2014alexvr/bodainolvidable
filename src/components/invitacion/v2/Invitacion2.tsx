@@ -60,6 +60,8 @@ function Portada({ d, activa, video }: { d: Datos2; activa: boolean; video: Reac
     if (!activa) return;
     const v = video.current;
     if (!v) return;
+    // Es un elemento <video> del DOM: reiniciarlo aquí es lo correcto.
+    // eslint-disable-next-line react-hooks/immutability
     v.currentTime = 0;
     v.play().catch(() => setRespaldo(true));
   }, [activa, video]);

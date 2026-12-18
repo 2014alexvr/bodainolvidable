@@ -16,9 +16,13 @@ export function CuentaRegresiva({ fechaISO }: { fechaISO: string }) {
   const [t, setT] = useState<ReturnType<typeof partes> | null>(null);
 
   useEffect(() => {
-    setT(partes(destino));
-    const id = setInterval(() => setT(partes(destino)), 1000);
-    return () => clearInterval(id);
+    const tic = () => setT(partes(destino));
+    const primero = setTimeout(tic, 0);
+    const id = setInterval(tic, 1000);
+    return () => {
+      clearTimeout(primero);
+      clearInterval(id);
+    };
   }, [destino]);
 
   const cajas: [string, number | undefined][] = [

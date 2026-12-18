@@ -252,7 +252,9 @@ export function AperturaCuadros({ carpeta, cuadros, fps = 24, luz, zona, pista, 
 
   // Si tocaron antes de terminar la carga, parte apenas esté todo listo.
   useEffect(() => {
-    if (estado === "cargando" && cargados >= cuadros * 0.35) reproducir();
+    if (estado !== "cargando" || cargados < cuadros * 0.35) return;
+    const id = setTimeout(reproducir, 0);
+    return () => clearTimeout(id);
   }, [estado, cargados, cuadros, reproducir]);
 
   function tocar() {

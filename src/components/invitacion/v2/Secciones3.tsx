@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import QRCode from "qrcode";
 import { Aparece, Ornamento, Titulo, caligrafia } from "./comunes";
 import type { Datos2, Extra } from "./datos";
@@ -17,15 +17,24 @@ const btn2 =
 
 export type EstadoPase = "pendiente" | "confirmado" | "no-asiste";
 
+function suscribirPase(aviso: () => void) {
+  window.addEventListener("pase-estado", aviso);
+  window.addEventListener("storage", aviso);
+  return () => {
+    window.removeEventListener("pase-estado", aviso);
+    window.removeEventListener("storage", aviso);
+  };
+}
+
+const sinCambios = () => () => {};
+
 export function useEstadoPase(slug: string): [EstadoPase, (e: EstadoPase) => void] {
   const clave = `pase-estado-${slug}`;
-  const [estado, setEstado] = useState<EstadoPase>("pendiente");
-  useEffect(() => {
-    const leer = () => setEstado((localStorage.getItem(clave) as EstadoPase) || "pendiente");
-    leer();
-    window.addEventListener("pase-estado", leer);
-    return () => window.removeEventListener("pase-estado", leer);
-  }, [clave]);
+  const estado = useSyncExternalStore(
+    suscribirPase,
+    () => (localStorage.getItem(clave) as EstadoPase) || "pendiente",
+    () => "pendiente" as EstadoPase,
+  );
   const guardar = (e: EstadoPase) => {
     localStorage.setItem(clave, e);
     window.dispatchEvent(new Event("pase-estado"));
@@ -34,12 +43,11 @@ export function useEstadoPase(slug: string): [EstadoPase, (e: EstadoPase) => voi
 }
 
 export function useInvitado(defecto: string) {
-  const [invitado, setInvitado] = useState(defecto);
-  useEffect(() => {
-    const n = new URLSearchParams(window.location.search).get("invitado");
-    if (n) setInvitado(n.slice(0, 60));
-  }, []);
-  return invitado;
+  return useSyncExternalStore(
+    sinCambios,
+    () => new URLSearchParams(window.location.search).get("invitado")?.slice(0, 60) || defecto,
+    () => defecto,
+  );
 }
 
 /* ---------- QR del pase ---------- */
@@ -610,12 +618,42 @@ export function SeccionHashtag({ x }: { x: Extra }) {
 /* ---------- video de los novios ---------- */
 
 export function SeccionVideo({ x }: { x: Extra }) {
+  const esYouTube = /youtube|youtu\.be/i.test(x.video.url);
   return (
     <section className="px-5 py-16">
       <Titulo antetitulo="Un pequeño adelanto" titulo="Nuestro video" />
       <Aparece retraso={150}>
-        <div className="mx-auto mt-10 overflow-hidden rounded-[18px] bg-black shadow-[0_16px_40px_rgba(90,59,40,.3)] ring-1 ring-dorado/40">
-          <video src={x.video.src} poster={x.video.poster} controls playsInline preload="none" className="aspect-video w-full" />
+        <a
+          href={x.video.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`Ver nuestro video en ${x.video.plataforma}`}
+          className="group relative mx-auto mt-10 block overflow-hidden rounded-[18px] bg-black shadow-[0_16px_40px_rgba(90,59,40,.3)] ring-1 ring-dorado/40"
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={x.video.poster} alt="" className="aspect-video w-full object-cover transition-transform duration-700 group-hover:scale-105" />
+          <span className="absolute inset-0 bg-black/25" />
+          <span className="absolute left-1/2 top-1/2 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 shadow-lg transition-transform group-hover:scale-110">
+            <svg viewBox="0 0 24 24" className="ml-1 h-7 w-7 text-burdeos" fill="currentColor" aria-hidden="true">
+              <path d="M8 5v14l11-7z" />
+            </svg>
+          </span>
+        </a>
+      </Aparece>
+      <Aparece retraso={250}>
+        <div className="mt-6 text-center">
+          <a href={x.video.url} target="_blank" rel="noopener noreferrer" className={btn}>
+            {esYouTube ? (
+              <svg viewBox="0 0 24 24" className="h-4 w-4" fill="currentColor" aria-hidden="true">
+                <path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.7 15V9l5.8 3-5.8 3z" />
+              </svg>
+            ) : (
+              <svg viewBox="0 0 24 24" className="h-4 w-4" fill="currentColor" aria-hidden="true">
+                <path d="M8 5v14l11-7z" />
+              </svg>
+            )}
+            Ver en {x.video.plataforma}
+          </a>
         </div>
       </Aparece>
     </section>
@@ -653,14 +691,15 @@ export function SeccionPlaylist({ x }: { x: Extra }) {
 export function SeccionConfirmar({ d, invitado }: { d: Datos2; invitado: string }) {
   const [estado, guardarEstado] = useEstadoPase(d.slug);
   const [asiste, setAsiste] = useState(true);
-  const [nombre, setNombre] = useState(invitado);
+  // Mientras no lo editen, el nombre es el del invitado del enlace.
+  const [nombreEditado, setNombre] = useState<string | null>(null);
+  const nombre = nombreEditado ?? invitado;
   const [personas, setPersonas] = useState(d.personas);
   const [mensaje, setMensaje] = useState("");
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState("");
   const [listo, setListo] = useState(false);
 
-  useEffect(() => setNombre(invitado), [invitado]);
 
   const enviar = async (e: React.FormEvent) => {
     e.preventDefault();
