@@ -44,3 +44,7 @@ const base: Omit<Pareja, "slug" | "coleccion" | "etiqueta"> = {
 export const prueba6: Pareja = { ...base, slug: "prueba-6", coleccion: "medianoche", etiqueta: "Prueba 6 · Colección Medianoche" };
 export const prueba7: Pareja = { ...base, slug: "prueba-7", coleccion: "nacar", etiqueta: "Prueba 7 · Colección Nácar" };
 export const prueba8: Pareja = { ...base, slug: "prueba-8", coleccion: "burdeo", etiqueta: "Prueba 8 · Colección Burdeo" };
+export const prueba9: Pareja = { ...base, slug: "prueba-9", coleccion: "burdeo-marfil", etiqueta: "Prueba 9 · Burdeo Marfil" };
+export const prueba10: Pareja = { ...base, slug: "prueba-10", coleccion: "burdeo-morado", etiqueta: "Prueba 10 · Burdeo Morado noche" };
+export const prueba11: Pareja = { ...base, slug: "prueba-11", coleccion: "burdeo-negro", etiqueta: "Prueba 11 · Burdeo Negro y oro" };
+export const prueba12: Pareja = { ...base, slug: "prueba-12", coleccion: "burdeo-verde", etiqueta: "Prueba 12 · Burdeo Verde olivo" };

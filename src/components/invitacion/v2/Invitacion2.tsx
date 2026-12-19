@@ -388,6 +388,7 @@ export function Invitacion2({ d }: { d: Datos2 }) {
               activa={abierta}
               fondo={d.medios.presentacion.fondo}
               video={d.medios.presentacion.video}
+              claro={d.medios.presentacion.claro}
             />
           ) : d.medios.presentacion?.tipo === "marco" ? (
             <PresentacionMarco d={d} activa={abierta} fondo={d.medios.presentacion.fondo} />

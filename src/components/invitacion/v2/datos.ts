@@ -77,7 +77,7 @@ export type Datos2 = {
     /** Zona que se toca para abrir (el sello), en fracción del cuadro. */
     zonaSello?: { cx: number; cy: number; r: number };
     /** Primera pantalla después del sobre. Sin dato: la portada con video (cisnes). */
-    presentacion?: { tipo: "luna" | "marco" | "portal"; fondo: string; video?: string };
+    presentacion?: { tipo: "luna" | "marco" | "portal"; fondo: string; video?: string; claro?: boolean };
   };
   lugares: Lugar2[];
 };

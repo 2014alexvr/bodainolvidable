@@ -321,7 +321,20 @@ export function PresentacionMarco({ d, activa, fondo }: { d: Datos2; activa: boo
 
 /* ================= Burdeo: portal con los novios caminando a la catedral ================= */
 
-export function PresentacionPortal({ d, activa, fondo, video }: { d: Datos2; activa: boolean; fondo: string; video?: string }) {
+export function PresentacionPortal({
+  d,
+  activa,
+  fondo,
+  video,
+  claro,
+}: {
+  d: Datos2;
+  activa: boolean;
+  fondo: string;
+  video?: string;
+  /** Panel de color claro (marfil): letras oscuras en vez de doradas. */
+  claro?: boolean;
+}) {
   const ref = useRef<HTMLVideoElement>(null);
   const [listo, setListo] = useState(false);
 
@@ -356,12 +369,12 @@ export function PresentacionPortal({ d, activa, fondo, video }: { d: Datos2; act
         <>
           {/* nombres en el panel de terciopelo sobre el arco */}
           <div className="absolute top-[3.2%] left-1/2 flex h-[15%] w-[80%] -translate-x-1/2 flex-col items-center justify-center text-center">
-            <p className="revelar text-[2.5cqw] font-medium tracking-[0.5em] text-[#e9cf94] uppercase">Nuestra boda</p>
+            <p className={`revelar text-[2.5cqw] font-medium tracking-[0.5em] ${claro ? "text-[#8f6f4c]" : "text-[#e9cf94]"} uppercase`}>Nuestra boda</p>
             <p
-              className={`${caligrafia.className} revelar mt-[1cqw] leading-[1.15] whitespace-nowrap [animation-delay:.7s] [text-shadow:0_2px_10px_rgba(0,0,0,.45)]`}
+              className={`${caligrafia.className} revelar mt-[1cqw] leading-[1.15] whitespace-nowrap [animation-delay:.7s] ${claro ? "text-[#9a7330]" : "[text-shadow:0_2px_10px_rgba(0,0,0,.45)]"}`}
               style={{ fontSize: `${t}cqw` }}
             >
-              <span className="oro-brillante">
+              <span className={claro ? undefined : "oro-brillante"}>
                 {d.nombre1} &amp; {d.nombre2}
               </span>
             </p>
